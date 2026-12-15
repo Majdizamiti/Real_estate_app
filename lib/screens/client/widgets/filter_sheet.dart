@@ -175,7 +175,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '\$${propertyProvider.filterPriceRange.start.round()}',
+                    '${propertyProvider.filterPriceRange.start.round()} TND',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -190,7 +190,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '\$${propertyProvider.filterPriceRange.end.round()}',
+                    '${propertyProvider.filterPriceRange.end.round()} TND',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,

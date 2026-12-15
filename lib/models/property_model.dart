@@ -11,6 +11,8 @@ class PropertyModel {
   final String imageUrl;
   final bool isFeatured;
   final String ownerId;
+  final double? latitude;
+  final double? longitude;
 
   PropertyModel({
     required this.id,
@@ -25,6 +27,8 @@ class PropertyModel {
     required this.imageUrl,
     this.isFeatured = false,
     required this.ownerId,
+    this.latitude,
+    this.longitude,
   });
 
   Map<String, dynamic> toMap() {
@@ -40,6 +44,8 @@ class PropertyModel {
       'imageUrl': imageUrl,
       'isFeatured': isFeatured,
       'ownerId': ownerId,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
     };
   }
 
@@ -57,6 +63,8 @@ class PropertyModel {
       imageUrl: map['imageUrl'] ?? '',
       isFeatured: map['isFeatured'] ?? false,
       ownerId: map['ownerId'] ?? '',
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
     );
   }
 }

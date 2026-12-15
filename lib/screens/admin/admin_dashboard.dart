@@ -100,7 +100,7 @@ class AdminDashboard extends StatelessWidget {
                       style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     subtitle: Text(
-                      '${prop.type} • \$${prop.price.round()} • ${prop.address}',
+                      '${prop.type} • ${prop.price.round()} TND • ${prop.address}',
                       style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted),
                     ),
                     trailing: Container(

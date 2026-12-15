@@ -84,7 +84,7 @@ class PropertyCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '\$${property.price.round()}',
+                      '${property.price.round()} TND',
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -188,7 +188,7 @@ class PropertyCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '\$${property.price.round()}',
+                      '${property.price.round()} TND',
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

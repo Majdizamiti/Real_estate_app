@@ -673,7 +673,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '\$${property.price.round()}',
+                        '${property.price.round()} TND',
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,

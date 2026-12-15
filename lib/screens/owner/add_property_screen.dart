@@ -216,7 +216,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                   Expanded(
                     child: _buildTextField(
                       controller: _priceController,
-                      label: 'Price (\$) *',
+                      label: 'Price (TND) *',
                       hint: 'e.g. 267000',
                       icon: Icons.attach_money,
                       keyboardType: TextInputType.number,
