@@ -5,6 +5,7 @@ import '../../models/property_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
+import '../../providers/property_provider.dart';
 import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
 import '../chat/call_screen.dart';
@@ -22,7 +23,6 @@ class PropertyDetailsScreen extends StatefulWidget {
 
 class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   final DatabaseService _db = DatabaseService();
-  bool _isBookmarked = false;
   String _selectedMapCategory = 'Location Map';
 
   bool _isAmenitiesExpanded = false;
@@ -30,6 +30,17 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   bool _isConstructionExpanded = false;
   Future<UserModel>? _ownerFuture;
   String? _loadedOwnerId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
+      if (uid.isNotEmpty) {
+        Provider.of<PropertyProvider>(context, listen: false).loadSavedProperties(uid);
+      }
+    });
+  }
 
   Future<UserModel> _getOwner(String ownerId) {
     if (_ownerFuture == null || _loadedOwnerId != ownerId) {
@@ -126,21 +137,43 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () => setState(() => _isBookmarked = !_isBookmarked),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
-                    ),
+                  Consumer<PropertyProvider>(
+                    builder: (context, propertyProvider, _) {
+                      final isSaved = propertyProvider.isSaved(prop.id);
+                      return GestureDetector(
+                        onTap: () async {
+                          final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
+                          if (uid.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Please log in to save properties.')),
+                            );
+                            return;
+                          }
+                          final nowSaved = await propertyProvider.toggleSaved(prop.id, uid);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(nowSaved ? 'Property saved to your list.' : 'Property removed from saved list.'),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            isSaved ? Icons.bookmark : Icons.bookmark_border,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -509,30 +542,47 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               child: SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Property Saved to Favorites!'),
-                        duration: Duration(seconds: 2),
+                child: Consumer<PropertyProvider>(
+                  builder: (context, propertyProvider, _) {
+                    final isSaved = propertyProvider.isSaved(prop.id);
+                    return ElevatedButton(
+                      onPressed: () async {
+                        final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
+                        if (uid.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Please log in to save properties.')),
+                          );
+                          return;
+                        }
+                        final nowSaved = await propertyProvider.toggleSaved(prop.id, uid);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(nowSaved ? 'Property saved to your list.' : 'Property removed from saved list.'),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isSaved ? Colors.white : AppColors.primary,
+                        foregroundColor: isSaved ? AppColors.primary : Colors.white,
+                        side: isSaved ? const BorderSide(color: AppColors.primary) : BorderSide.none,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        isSaved ? 'Saved' : 'Save Property',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isSaved ? AppColors.primary : Colors.white,
+                        ),
                       ),
                     );
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'Save',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
                 ),
               ),
             ),

@@ -95,6 +95,48 @@ class DatabaseService {
     } catch (_) {}
   }
 
+  // --- Saved properties (per client) ---
+  Future<Set<String>> getSavedPropertyIds(String uid) async {
+    try {
+      final snap = await _dbRef.child('users').child(uid).child('savedProperties').get();
+      if (snap.exists && snap.value != null) {
+        final value = snap.value;
+        if (value is Map) {
+          return value.keys.map((e) => e.toString()).toSet();
+        } else if (value is List) {
+          return value.where((e) => e != null).map((e) => e.toString()).toSet();
+        }
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  Future<Set<String>> toggleSavedProperty({
+    required String uid,
+    required String propertyId,
+  }) async {
+    final current = await getSavedPropertyIds(uid);
+    final isSaved = current.contains(propertyId);
+    try {
+      final ref = _dbRef.child('users').child(uid).child('savedProperties').child(propertyId);
+      if (isSaved) {
+        await ref.remove();
+        current.remove(propertyId);
+      } else {
+        await ref.set(true);
+        current.add(propertyId);
+      }
+    } catch (_) {
+      // Local fallback toggle so UI still works offline.
+      if (isSaved) {
+        current.remove(propertyId);
+      } else {
+        current.add(propertyId);
+      }
+    }
+    return current;
+  }
+
   // Add new property listing to Firebase Realtime Database (/properties/$propId)
   Future<String> addProperty(PropertyModel property) async {
     try {

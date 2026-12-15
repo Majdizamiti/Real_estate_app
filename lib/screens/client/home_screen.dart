@@ -29,6 +29,17 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
+      if (uid.isNotEmpty) {
+        Provider.of<PropertyProvider>(context, listen: false).loadSavedProperties(uid);
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -54,9 +65,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-          child: Column(
+        child: _currentNavIndex == 1
+            ? _buildSavedList(propertyProvider)
+            : SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header Row (Hello! James Butler + Theme Toggle + User Avatar)
@@ -343,6 +356,74 @@ class _HomeScreenState extends State<HomeScreen> {
             _navIcon(Icons.settings_outlined, Icons.settings, 4),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSavedList(PropertyProvider propertyProvider) {
+    final saved = propertyProvider.savedProperties;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Saved Properties',
+            style: GoogleFonts.poppins(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Properties you have bookmarked',
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              color: AppColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: saved.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.bookmark_border_rounded,
+                            size: 56, color: AppColors.textMuted),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No saved properties yet',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Tap the bookmark on a property to save it here.',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: saved.length,
+                    itemBuilder: (context, index) {
+                      return PropertyCard(
+                        property: saved[index],
+                        isHorizontal: false,
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

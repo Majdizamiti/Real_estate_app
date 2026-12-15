@@ -7,6 +7,7 @@ class PropertyProvider with ChangeNotifier {
 
   List<PropertyModel> _properties = [];
   bool _isLoading = false;
+  Set<String> _savedPropertyIds = {};
 
   String _selectedCategory = 'All';
   String _searchQuery = '';
@@ -20,6 +21,7 @@ class PropertyProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String get selectedCategory => _selectedCategory;
   String get searchQuery => _searchQuery;
+  Set<String> get savedPropertyIds => _savedPropertyIds;
 
   String get filterType => _filterType;
   double get filterMaxSqft => _filterMaxSqft;
@@ -31,6 +33,51 @@ class PropertyProvider with ChangeNotifier {
 
   List<PropertyModel> get featuredProperties {
     return _properties.where((p) => p.isFeatured).toList();
+  }
+
+  List<PropertyModel> get savedProperties {
+    // Build from all known properties (including mocks) so saved items
+    // remain visible even when filters are active.
+    final all = <String, PropertyModel>{};
+    for (final p in DatabaseService.getMockProperties()) {
+      all[p.id] = p;
+    }
+    for (final p in _properties) {
+      all[p.id] = p;
+    }
+    return _savedPropertyIds
+        .map((id) => all[id])
+        .whereType<PropertyModel>()
+        .toList();
+  }
+
+  bool isSaved(String propertyId) => _savedPropertyIds.contains(propertyId);
+
+  Future<void> loadSavedProperties(String uid) async {
+    if (uid.isEmpty) {
+      _savedPropertyIds = {};
+      notifyListeners();
+      return;
+    }
+    _savedPropertyIds = await _db.getSavedPropertyIds(uid);
+    notifyListeners();
+  }
+
+  Future<bool> toggleSaved(String propertyId, String uid) async {
+    if (uid.isEmpty) return false;
+    final wasSaved = _savedPropertyIds.contains(propertyId);
+    // Optimistic update
+    if (wasSaved) {
+      _savedPropertyIds.remove(propertyId);
+    } else {
+      _savedPropertyIds.add(propertyId);
+    }
+    notifyListeners();
+
+    final updated = await _db.toggleSavedProperty(uid: uid, propertyId: propertyId);
+    _savedPropertyIds = updated;
+    notifyListeners();
+    return _savedPropertyIds.contains(propertyId);
   }
 
   void setSelectedCategory(String category) {
