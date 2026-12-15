@@ -166,13 +166,13 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     // Main Property Card
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: AppColors.cardShadow,
                             blurRadius: 12,
-                            offset: Offset(0, 4),
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
@@ -228,7 +228,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                 const SizedBox(height: 6),
                                 Row(
                                   children: [
-                                    const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textMuted),
+                                    Icon(Icons.location_on_outlined, size: 14, color: AppColors.textMuted),
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
@@ -297,13 +297,13 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: AppColors.surface,
                               borderRadius: BorderRadius.circular(20),
-                              boxShadow: const [
+                              boxShadow: [
                                 BoxShadow(
                                   color: AppColors.cardShadow,
                                   blurRadius: 10,
-                                  offset: Offset(0, 3),
+                                  offset: const Offset(0, 3),
                                 ),
                               ],
                             ),
@@ -449,7 +449,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                             margin: const EdgeInsets.only(right: 12),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFFED5555) : Colors.white,
+                              color: isSelected ? const Color(0xFFED5555) : AppColors.surface,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: isSelected ? const Color(0xFFED5555) : AppColors.inputBorder,
@@ -475,11 +475,11 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       width: double.infinity,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: AppColors.cardShadow,
                             blurRadius: 10,
-                            offset: Offset(0, 3),
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
@@ -567,17 +567,19 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 6,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: Column(
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
         children: [
           ListTile(
             title: Text(
@@ -620,6 +622,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               ),
             ),
         ],
+      ),
       ),
     );
   }

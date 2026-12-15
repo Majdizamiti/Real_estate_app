@@ -79,9 +79,9 @@ class AdminDashboard extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [BoxShadow(color: AppColors.cardShadow, blurRadius: 6)],
+                    boxShadow: [BoxShadow(color: AppColors.cardShadow, blurRadius: 6)],
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
@@ -128,9 +128,9 @@ class AdminDashboard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [BoxShadow(color: AppColors.cardShadow, blurRadius: 8, offset: Offset(0, 2))],
+        boxShadow: [BoxShadow(color: AppColors.cardShadow, blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

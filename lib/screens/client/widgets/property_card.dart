@@ -33,13 +33,13 @@ class PropertyCard extends StatelessWidget {
       width: 270,
       margin: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 12,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -96,7 +96,7 @@ class PropertyCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textMuted),
+                    Icon(Icons.location_on_outlined, size: 14, color: AppColors.textMuted),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
@@ -140,13 +140,13 @@ class PropertyCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 10,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -200,7 +200,7 @@ class PropertyCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, size: 12, color: AppColors.textMuted),
+                    Icon(Icons.location_on_outlined, size: 12, color: AppColors.textMuted),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(

@@ -79,13 +79,13 @@ class _BudgetQuizScreenState extends State<BudgetQuizScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
                       color: AppColors.cardShadow,
                       blurRadius: 10,
-                      offset: Offset(0, 4),
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
@@ -182,7 +182,7 @@ class _BudgetQuizScreenState extends State<BudgetQuizScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: _selectedLocation == 'Near' ? AppColors.primary : AppColors.inputBorder,
@@ -208,7 +208,7 @@ class _BudgetQuizScreenState extends State<BudgetQuizScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         decoration: BoxDecoration(
-                          color: _selectedLocation == 'Outside' ? const Color(0xFFED5555) : Colors.white,
+                          color: _selectedLocation == 'Outside' ? const Color(0xFFED5555) : AppColors.surface,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: _selectedLocation == 'Outside' ? const Color(0xFFED5555) : AppColors.inputBorder,

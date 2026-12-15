@@ -115,13 +115,13 @@ class _ChatScreenState extends State<ChatScreen> {
             // Top Chat App Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.cardShadow,
                     blurRadius: 8,
-                    offset: Offset(0, 2),
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
@@ -211,7 +211,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             Container(
                               width: 64,
                               height: 64,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.primaryLight,
                                 shape: BoxShape.circle,
                               ),
@@ -278,13 +278,13 @@ class _ChatScreenState extends State<ChatScreen> {
             // Bottom Input Bar
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.cardShadow,
                     blurRadius: 10,
-                    offset: Offset(0, -2),
+                    offset: const Offset(0, -2),
                   ),
                 ],
               ),
@@ -390,7 +390,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textPrimary,
+                      color: const Color(0xFF1E293B),
                     ),
                   ),
                 ),
@@ -429,18 +429,18 @@ class _ChatScreenState extends State<ChatScreen> {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: isMe ? AppColors.primary : Colors.white,
+                    color: isMe ? AppColors.primary : AppColors.surface,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(18),
                       topRight: const Radius.circular(18),
                       bottomLeft: Radius.circular(isMe ? 18 : 4),
                       bottomRight: Radius.circular(isMe ? 4 : 18),
                     ),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
                         color: AppColors.cardShadow,
                         blurRadius: 6,
-                        offset: Offset(0, 2),
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),

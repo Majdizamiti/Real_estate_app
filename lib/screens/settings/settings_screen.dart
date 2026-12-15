@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 
@@ -37,7 +38,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -144,13 +145,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         hintText: 'Enter your name',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide:
-                              const BorderSide(color: AppColors.inputBorder),
+                          borderSide: BorderSide(color: AppColors.inputBorder),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide:
-                              const BorderSide(color: AppColors.inputBorder),
+                          borderSide: BorderSide(color: AppColors.inputBorder),
                         ),
                       ),
                     ),
@@ -196,7 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F2FC),
+                            color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Row(
@@ -231,7 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ],
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right_rounded,
                                 color: AppColors.textSecondary,
                               ),
@@ -312,7 +311,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -500,11 +499,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
     );
   }
@@ -513,7 +512,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -642,7 +641,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _openDataSaverSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -737,7 +736,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _openNotificationSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -860,7 +859,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surface,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
@@ -921,8 +920,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -935,8 +936,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: () => Navigator.maybePop(context),
-                    child: const Padding(
-                      padding: EdgeInsets.all(6.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6.0),
                       child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 18,
@@ -1020,17 +1021,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _openNotificationSheet();
                 },
               ),
-              const SizedBox(height: 44),
+              const SizedBox(height: 10),
 
               _settingsItem(
                 index: 5,
+                title: 'Dark Mode',
+                icon: themeProvider.isDarkMode
+                    ? Icons.dark_mode_rounded
+                    : Icons.light_mode_rounded,
+                iconColor: AppColors.primary,
+                iconBackground: AppColors.primaryLight,
+                showTrailingChevron: false,
+                trailing: Switch(
+                  value: themeProvider.isDarkMode,
+                  activeThumbColor: AppColors.primary,
+                  onChanged: (val) {
+                    setState(() => _activeIndex = 5);
+                    themeProvider.setDarkMode(val);
+                  },
+                ),
+                onTap: () {
+                  setState(() => _activeIndex = 5);
+                  themeProvider.toggleTheme();
+                },
+              ),
+              const SizedBox(height: 36),
+
+              _settingsItem(
+                index: 6,
                 title: 'Log Out',
                 icon: Icons.logout_rounded,
                 iconColor: const Color(0xFF22B8CF),
                 iconBackground: const Color(0xFFDDF6FC),
                 showTrailingChevron: false,
                 onTap: () {
-                  setState(() => _activeIndex = 5);
+                  setState(() => _activeIndex = 6);
                   _confirmLogout();
                 },
               ),
@@ -1049,11 +1074,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required Color iconBackground,
     required VoidCallback onTap,
     bool showTrailingChevron = true,
+    Widget? trailing,
   }) {
     final isHighlighted = _activeIndex == index;
 
     return Material(
-      color: isHighlighted ? const Color(0xFFF3F2FC) : Colors.transparent,
+      color: isHighlighted ? AppColors.surfaceElevated : Colors.transparent,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -1082,10 +1108,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
-              if (showTrailingChevron)
-                const Icon(
+              if (trailing != null)
+                trailing
+              else if (showTrailingChevron)
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF475569),
+                  color: AppColors.textSecondary,
                   size: 22,
                 ),
             ],

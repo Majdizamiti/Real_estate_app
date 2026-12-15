@@ -66,7 +66,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -208,8 +208,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: () => Navigator.maybePop(context),
-                    child: const Padding(
-                      padding: EdgeInsets.all(6.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6.0),
                       child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 18,
@@ -237,13 +237,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     child: Container(
                       height: 46,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: AppColors.cardShadow,
                             blurRadius: 8,
-                            offset: Offset(0, 2),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -306,7 +306,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                 Container(
                                   width: 68,
                                   height: 68,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: AppColors.primaryLight,
                                     shape: BoxShape.circle,
                                   ),
@@ -358,7 +358,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80';
 
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),

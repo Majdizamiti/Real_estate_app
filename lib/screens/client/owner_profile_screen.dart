@@ -62,7 +62,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   void _openCallOptions() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -188,7 +188,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -402,8 +402,8 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: () => Navigator.pop(context),
-                    child: const Padding(
-                      padding: EdgeInsets.all(6.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6.0),
                       child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 18,
@@ -545,7 +545,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Text(
@@ -602,7 +602,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
+                color: const Color(0xFF1E293B),
               ),
             ),
           ],
@@ -624,13 +624,13 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(18),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
               color: AppColors.cardShadow,
               blurRadius: 10,
-              offset: Offset(0, 3),
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -647,7 +647,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   width: 78,
                   height: 78,
                   color: AppColors.inputBackground,
-                  child: const Icon(Icons.apartment, color: AppColors.textMuted),
+                  child: Icon(Icons.apartment, color: AppColors.textMuted),
                 ),
               ),
             ),
@@ -685,7 +685,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on_outlined,
                         size: 12,
                         color: AppColors.textMuted,

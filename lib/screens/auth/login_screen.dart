@@ -115,13 +115,13 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 36),
 
-            // White Rounded Sheet
+            // Rounded Sheet
             Expanded(
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(36),
                     topRight: Radius.circular(36),
                   ),

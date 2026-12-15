@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/property_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import 'widgets/filter_sheet.dart';
@@ -46,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final propertyProvider = Provider.of<PropertyProvider>(context);
+    final themeProvider = Provider.of<ThemeProvider>(context);
 
     final userName = authProvider.user?.username ?? 'James Butler';
 
@@ -57,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Row (Hello! James Butler + User Avatar)
+              // Header Row (Hello! James Butler + Theme Toggle + User Avatar)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -81,13 +83,43 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  GestureDetector(
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
-                    child: CircleAvatar(
-                      radius: 22,
-                      backgroundColor: AppColors.primaryLight,
-                      child: const Icon(Icons.person, color: AppColors.primary, size: 24),
-                    ),
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: themeProvider.toggleTheme,
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.cardShadow,
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            themeProvider.isDarkMode
+                                ? Icons.light_mode_rounded
+                                : Icons.dark_mode_outlined,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
+                        child: CircleAvatar(
+                          radius: 22,
+                          backgroundColor: AppColors.primaryLight,
+                          child: const Icon(Icons.person, color: AppColors.primary, size: 24),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -100,13 +132,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Container(
                       height: 48,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: AppColors.cardShadow,
                             blurRadius: 8,
-                            offset: Offset(0, 2),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -159,14 +191,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: isSelected ? Colors.white : AppColors.inputBackground,
+                                color: isSelected ? AppColors.surface : AppColors.inputBackground,
                                 shape: BoxShape.circle,
                                 boxShadow: isSelected
-                                    ? const [
+                                    ? [
                                         BoxShadow(
                                           color: AppColors.cardShadow,
                                           blurRadius: 8,
-                                          offset: Offset(0, 2),
+                                          offset: const Offset(0, 2),
                                         ),
                                       ]
                                     : null,
@@ -275,9 +307,9 @@ class _HomeScreenState extends State<HomeScreen> {
       // Custom Bottom Navigation Bar matching designs
       bottomNavigationBar: Container(
         height: 70,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24),
             topRight: Radius.circular(24),
           ),
@@ -285,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
             BoxShadow(
               color: AppColors.cardShadow,
               blurRadius: 10,
-              offset: Offset(0, -2),
+              offset: const Offset(0, -2),
             ),
           ],
         ),

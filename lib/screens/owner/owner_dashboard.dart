@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import '../client/widgets/property_card.dart';
@@ -33,6 +34,7 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
     final authProvider = Provider.of<AuthProvider>(context);
     final propertyProvider = Provider.of<PropertyProvider>(context);
     final chatProvider = Provider.of<ChatProvider>(context);
+    final themeProvider = Provider.of<ThemeProvider>(context);
 
     final currentOwnerId = authProvider.user?.uid ?? '';
 
@@ -51,6 +53,14 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 18),
         ),
         actions: [
+          IconButton(
+            icon: Icon(
+              themeProvider.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
+              color: Colors.white,
+            ),
+            tooltip: 'Toggle Dark Mode',
+            onPressed: themeProvider.toggleTheme,
+          ),
           IconButton(
             icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
             tooltip: 'Messages',
@@ -175,19 +185,19 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(16),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
                           color: AppColors.cardShadow,
                           blurRadius: 8,
-                          offset: Offset(0, 2),
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
                     child: Column(
                       children: [
-                        const Icon(Icons.maps_home_work_outlined, size: 48, color: AppColors.textMuted),
+                        Icon(Icons.maps_home_work_outlined, size: 48, color: AppColors.textMuted),
                         const SizedBox(height: 12),
                         Text(
                           'No Properties Created Yet',
@@ -221,9 +231,9 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: AppColors.cardShadow, blurRadius: 8, offset: Offset(0, 2))],
+        boxShadow: [BoxShadow(color: AppColors.cardShadow, blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(
         children: [

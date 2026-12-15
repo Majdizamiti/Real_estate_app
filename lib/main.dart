@@ -8,6 +8,7 @@ import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/property_provider.dart';
 import 'providers/chat_provider.dart';
+import 'providers/theme_provider.dart';
 import 'utils/app_colors.dart';
 import 'utils/app_routes.dart';
 
@@ -52,20 +53,40 @@ class PropertioApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => PropertyProvider()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: MaterialApp(
-        title: 'Propertio',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: AppColors.background,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: AppColors.primary,
-            primary: AppColors.primary,
-          ),
-          textTheme: GoogleFonts.poppinsTextTheme(),
-        ),
-        initialRoute: AppRoutes.splash,
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, _) {
+          return MaterialApp(
+            title: 'Propertio',
+            debugShowCheckedModeBanner: false,
+            themeMode: themeProvider.themeMode,
+            theme: ThemeData(
+              useMaterial3: true,
+              brightness: Brightness.light,
+              scaffoldBackgroundColor: const Color(0xFFF7F9FC),
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: AppColors.primary,
+                brightness: Brightness.light,
+                primary: AppColors.primary,
+              ),
+              textTheme: GoogleFonts.poppinsTextTheme(),
+            ),
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              brightness: Brightness.dark,
+              scaffoldBackgroundColor: const Color(0xFF0F172A),
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: AppColors.primary,
+                brightness: Brightness.dark,
+                primary: AppColors.primary,
+                surface: const Color(0xFF1E293B),
+              ),
+              textTheme: GoogleFonts.poppinsTextTheme(
+                ThemeData.dark().textTheme,
+              ),
+            ),
+            initialRoute: AppRoutes.splash,
         routes: {
           AppRoutes.splash: (context) => const SplashScreen(),
           AppRoutes.onboarding: (context) => const OnboardingScreen(),
@@ -76,8 +97,10 @@ class PropertioApp extends StatelessWidget {
           AppRoutes.propertyDetails: (context) => const PropertyDetailsScreen(),
           AppRoutes.ownerDashboard: (context) => const OwnerDashboard(),
           AppRoutes.addProperty: (context) => const AddPropertyScreen(),
-          AppRoutes.settings: (context) => const SettingsScreen(),
-          AppRoutes.messages: (context) => const MessagesScreen(),
+              AppRoutes.settings: (context) => const SettingsScreen(),
+              AppRoutes.messages: (context) => const MessagesScreen(),
+            },
+          );
         },
       ),
     );
