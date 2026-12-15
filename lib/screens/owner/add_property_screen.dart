@@ -7,7 +7,9 @@ import '../../providers/property_provider.dart';
 import '../../utils/app_colors.dart';
 
 class AddPropertyScreen extends StatefulWidget {
-  const AddPropertyScreen({super.key});
+  final PropertyModel? propertyToEdit;
+
+  const AddPropertyScreen({super.key, this.propertyToEdit});
 
   @override
   State<AddPropertyScreen> createState() => _AddPropertyScreenState();
@@ -27,8 +29,39 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
 
   String _selectedType = 'Apartment';
   bool _isFeatured = false;
+  bool _initializedFromArgs = false;
 
   final List<String> _types = ['Apartment', 'House', 'Office', 'Land'];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initializedFromArgs) return;
+    _initializedFromArgs = true;
+
+    final arg = ModalRoute.of(context)?.settings.arguments;
+    final PropertyModel? prop = widget.propertyToEdit ??
+        (arg is PropertyModel ? arg : null);
+    if (prop != null) {
+      _titleController.text = prop.title;
+      _priceController.text = prop.price.round().toString();
+      _addressController.text = prop.address;
+      _bedroomsController.text = prop.bedrooms.toString();
+      _bathroomsController.text = prop.bathrooms.toString();
+      _kitchensController.text = prop.kitchens.toString();
+      _sqftController.text = prop.sqft.round().toString();
+      _imageUrlController.text = prop.imageUrl;
+      _selectedType = _types.contains(prop.type) ? prop.type : 'Apartment';
+      _isFeatured = prop.isFeatured;
+    }
+  }
+
+  PropertyModel? get _editingProperty {
+    final arg = ModalRoute.of(context)?.settings.arguments;
+    if (widget.propertyToEdit != null) return widget.propertyToEdit;
+    if (arg is PropertyModel) return arg;
+    return null;
+  }
 
   @override
   void dispose() {
@@ -49,14 +82,17 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final propertyProvider = Provider.of<PropertyProvider>(context, listen: false);
 
-    final String ownerId = authProvider.user?.uid ?? 'owner_${DateTime.now().millisecondsSinceEpoch}';
+    final editing = _editingProperty;
+    final String ownerId = editing?.ownerId ??
+        authProvider.user?.uid ??
+        'owner_${DateTime.now().millisecondsSinceEpoch}';
 
     final String imgUrl = _imageUrlController.text.trim().isNotEmpty
         ? _imageUrlController.text.trim()
         : 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
 
-    final PropertyModel newProperty = PropertyModel(
-      id: 'doc_${DateTime.now().millisecondsSinceEpoch}',
+    final property = PropertyModel(
+      id: editing?.id ?? 'doc_${DateTime.now().millisecondsSinceEpoch}',
       title: _titleController.text.trim(),
       type: _selectedType,
       price: double.tryParse(_priceController.text.trim()) ?? 0.0,
@@ -70,13 +106,17 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
       ownerId: ownerId,
     );
 
-    final success = await propertyProvider.addNewProperty(newProperty);
+    final success = editing != null
+        ? await propertyProvider.updateExistingProperty(property)
+        : await propertyProvider.addNewProperty(property);
 
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Property created and saved to Firestore!'),
+          SnackBar(
+            content: Text(editing != null
+                ? 'Property updated successfully.'
+                : 'Property created and saved.'),
             backgroundColor: Colors.green,
           ),
         );
@@ -106,7 +146,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Add New Property',
+          _editingProperty != null ? 'Edit Property' : 'Add New Property',
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -289,7 +329,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                   child: propertyProvider.isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
                       : Text(
-                          'Publish Property to Firestore',
+                          _editingProperty != null ? 'Save Changes' : 'Publish Property',
                           style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

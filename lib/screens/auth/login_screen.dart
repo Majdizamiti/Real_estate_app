@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void _navigateBasedOnRole(UserRole role) {
     switch (role) {
       case UserRole.client:
-        Navigator.pushReplacementNamed(context, AppRoutes.budgetQuiz);
+        Navigator.pushReplacementNamed(context, AppRoutes.clientHome);
         break;
       case UserRole.propertyOwner:
         Navigator.pushReplacementNamed(context, AppRoutes.ownerDashboard);

@@ -111,6 +111,28 @@ class DatabaseService {
     }
   }
 
+  // Update an existing property listing in Firebase Realtime Database
+  Future<bool> updateProperty(PropertyModel property) async {
+    try {
+      final data = property.toMap();
+      data['id'] = property.id;
+      await _dbRef.child('properties').child(property.id).set(data);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Delete a property listing from Firebase Realtime Database
+  Future<bool> deleteProperty(String propertyId) async {
+    try {
+      await _dbRef.child('properties').child(propertyId).remove();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // Fetch all properties from Firebase Realtime Database with fallback mock data
   Future<List<PropertyModel>> getProperties({
     String? category,

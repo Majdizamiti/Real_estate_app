@@ -125,4 +125,52 @@ class PropertyProvider with ChangeNotifier {
       return false;
     }
   }
+
+  Future<bool> updateExistingProperty(PropertyModel property) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final success = await _db.updateProperty(property);
+      if (success) {
+        final index = _properties.indexWhere((p) => p.id == property.id);
+        if (index != -1) {
+          _properties[index] = property;
+        } else {
+          // If it was only coming from mock fallback, ensure it's present locally.
+          _properties.insert(0, property);
+        }
+      } else {
+        // Local fallback so the owner still sees their change in-session.
+        final index = _properties.indexWhere((p) => p.id == property.id);
+        if (index != -1) _properties[index] = property;
+      }
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> deleteProperty(String propertyId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      await _db.deleteProperty(propertyId);
+      _properties.removeWhere((p) => p.id == propertyId);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      // Still remove locally so UI reflects the owner's action.
+      _properties.removeWhere((p) => p.id == propertyId);
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
 }
