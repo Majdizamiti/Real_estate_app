@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_routes.dart';
 import 'widgets/filter_sheet.dart';
 import 'widgets/property_card.dart';
 
@@ -80,10 +81,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: AppColors.primaryLight,
-                    child: const Icon(Icons.person, color: AppColors.primary, size: 24),
+                  GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
+                    child: CircleAvatar(
+                      radius: 22,
+                      backgroundColor: AppColors.primaryLight,
+                      child: const Icon(Icons.person, color: AppColors.primary, size: 24),
+                    ),
                   ),
                 ],
               ),
@@ -319,7 +323,17 @@ class _HomeScreenState extends State<HomeScreen> {
         color: isSelected ? AppColors.primary : AppColors.textMuted,
         size: 24,
       ),
-      onPressed: () => setState(() => _currentNavIndex = index),
+      onPressed: () {
+        if (index == 3) {
+          Navigator.pushNamed(context, AppRoutes.messages);
+          return;
+        }
+        if (index == 4) {
+          Navigator.pushNamed(context, AppRoutes.settings);
+          return;
+        }
+        setState(() => _currentNavIndex = index);
+      },
     );
   }
 }

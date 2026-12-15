@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../../models/property_model.dart';
+import '../../models/user_model.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/chat_provider.dart';
+import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
+import '../chat/call_screen.dart';
+import '../chat/chat_screen.dart';
+import 'owner_profile_screen.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
   final PropertyModel? property;
@@ -13,12 +21,67 @@ class PropertyDetailsScreen extends StatefulWidget {
 }
 
 class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
+  final DatabaseService _db = DatabaseService();
   bool _isBookmarked = false;
   String _selectedMapCategory = 'Location Map';
 
   bool _isAmenitiesExpanded = false;
   bool _isInteriorExpanded = false;
   bool _isConstructionExpanded = false;
+  Future<UserModel>? _ownerFuture;
+  String? _loadedOwnerId;
+
+  Future<UserModel> _getOwner(String ownerId) {
+    if (_ownerFuture == null || _loadedOwnerId != ownerId) {
+      _loadedOwnerId = ownerId;
+      _ownerFuture = _db.getOwnerOrFallback(ownerId);
+    }
+    return _ownerFuture!;
+  }
+
+  Future<void> _messageOwner(UserModel owner, PropertyModel prop) async {
+    final currentUser =
+        Provider.of<AuthProvider>(context, listen: false).user;
+    if (currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please log in to message the owner.')),
+      );
+      return;
+    }
+
+    final thread = await Provider.of<ChatProvider>(context, listen: false)
+        .openChat(
+      currentUser: currentUser,
+      otherUser: owner,
+      property: prop,
+    );
+
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatScreen(
+            chatId: thread.chatId,
+            peerUser: owner,
+            property: prop,
+          ),
+        ),
+      );
+    }
+  }
+
+  void _callOwner(UserModel owner, PropertyModel prop, {bool video = false}) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CallScreen(
+          peerUser: owner,
+          initialVideoCall: video,
+          property: prop,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -205,76 +268,142 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Owner / Broker Quote Card
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: AppColors.cardShadow,
-                            blurRadius: 10,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 22,
-                                backgroundImage: NetworkImage(
-                                  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+                    // Owner / Broker Card (Dynamic owner lookup + Message & Call + Owner Profile)
+                    FutureBuilder<UserModel>(
+                      future: _getOwner(prop.ownerId),
+                      builder: (context, snapshot) {
+                        final owner = snapshot.data ??
+                            UserModel(
+                              uid: prop.ownerId,
+                              email: 'owner@propertio.com',
+                              username: 'Property Owner',
+                              role: UserRole.propertyOwner,
+                            );
+                        final ownerPhoto = owner.photoUrl ??
+                            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80';
+
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => OwnerProfileScreen(
+                                  owner: owner,
+                                  initialProperty: prop,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Milan Jack',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: AppColors.cardShadow,
+                                  blurRadius: 10,
+                                  offset: Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 22,
+                                      backgroundColor: AppColors.primaryLight,
+                                      backgroundImage: NetworkImage(ownerPhoto),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            owner.username,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          Text(
+                                            'Property Owner • View Profile',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 11,
+                                              color: AppColors.primary,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: () => _messageOwner(owner, prop),
+                                      child: Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEEF6FF),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: const Icon(
+                                          Icons.chat_bubble_rounded,
+                                          color: Color(0xFF38BDF8),
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    GestureDetector(
+                                      onTap: () => _callOwner(owner, prop),
+                                      child: Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEBFBF3),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: const Icon(
+                                          Icons.call_rounded,
+                                          color: Color(0xFF22C55E),
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Tap to view ${owner.username}\'s profile, schedule a visit, or send a direct message or call.',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                    height: 1.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: List.generate(
+                                    5,
+                                    (index) => const Icon(
+                                      Icons.star_rounded,
+                                      color: Color(0xFFFF9F43),
+                                      size: 18,
                                     ),
                                   ),
-                                  Text(
-                                    'Home Owner/Broker',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 12,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'At the end of the day, we want a home that matches our lifestyle. RE/MAX knows that and promises clients their agents are ready and waiting to help find the perfect fit.',
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                              height: 1.5,
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: List.generate(
-                              5,
-                              (index) => const Icon(
-                                Icons.star_rounded,
-                                color: Color(0xFFFF9F43),
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 20),
 

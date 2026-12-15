@@ -133,6 +133,96 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool _dataSaverEnabled = false;
+  bool _reduceImageQuality = true;
+  bool _pushNotifications = true;
+  bool _emailNotifications = false;
+  bool _activityAlerts = true;
+
+  bool get dataSaverEnabled => _dataSaverEnabled;
+  bool get reduceImageQuality => _reduceImageQuality;
+  bool get pushNotifications => _pushNotifications;
+  bool get emailNotifications => _emailNotifications;
+  bool get activityAlerts => _activityAlerts;
+
+  void setDataSaverEnabled(bool value) {
+    _dataSaverEnabled = value;
+    notifyListeners();
+  }
+
+  void setReduceImageQuality(bool value) {
+    _reduceImageQuality = value;
+    notifyListeners();
+  }
+
+  void setPushNotifications(bool value) {
+    _pushNotifications = value;
+    notifyListeners();
+  }
+
+  void setEmailNotifications(bool value) {
+    _emailNotifications = value;
+    notifyListeners();
+  }
+
+  void setActivityAlerts(bool value) {
+    _activityAlerts = value;
+    notifyListeners();
+  }
+
+  Future<bool> updateUsername(String newUsername) async {
+    final trimmed = newUsername.trim();
+    if (trimmed.isEmpty) {
+      _errorMessage = 'Username cannot be empty.';
+      notifyListeners();
+      return false;
+    }
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      if (_user != null) {
+        _user = _user!.copyWith(username: trimmed);
+        await _authService.updateDisplayName(trimmed);
+        await _dbService.updateUsername(uid: _user!.uid, username: trimmed);
+      }
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     await _authService.signOut();
     _user = null;

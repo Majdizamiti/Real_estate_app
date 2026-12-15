@@ -2,8 +2,37 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import '../models/user_model.dart';
 import '../models/property_model.dart';
+import '../models/chat_model.dart';
 
 class DatabaseService {
+  static final Map<String, List<ChatMessage>> _localMessages = {};
+  static final Map<String, Map<String, ChatThread>> _localUserChats = {};
+  static final Map<String, UserModel> _mockOwners = {
+    'owner_1': UserModel(
+      uid: 'owner_1',
+      email: 'james.butler@propertio.com',
+      username: 'James Butler',
+      role: UserRole.propertyOwner,
+      photoUrl:
+          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+    ),
+    'owner_2': UserModel(
+      uid: 'owner_2',
+      email: 'manish.verdin@propertio.com',
+      username: 'Manish Verdin',
+      role: UserRole.propertyOwner,
+      photoUrl:
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+    ),
+    'owner_3': UserModel(
+      uid: 'owner_3',
+      email: 'ervin.crouse@propertio.com',
+      username: 'Ervin Crouse',
+      role: UserRole.propertyOwner,
+      photoUrl:
+          'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80',
+    ),
+  };
   static const String databaseUrl = 'https://realestate-d4977-default-rtdb.firebaseio.com/';
 
   DatabaseReference get _dbRef {
@@ -50,6 +79,18 @@ class DatabaseService {
         'minBudget': minBudget,
         'maxBudget': maxBudget,
         'preferredLocation': preferredLocation,
+      });
+    } catch (_) {}
+  }
+
+  // Update Username in Firebase Realtime Database
+  Future<void> updateUsername({
+    required String uid,
+    required String username,
+  }) async {
+    try {
+      await _dbRef.child('users').child(uid).update({
+        'username': username,
       });
     } catch (_) {}
   }
@@ -219,5 +260,285 @@ class DatabaseService {
         ownerId: 'owner_3',
       ),
     ];
+  }
+
+  // Fetch owner user profile from Firebase RTDB or return fallback mock owner
+  Future<UserModel> getOwnerOrFallback(String ownerId) async {
+    if (ownerId.isNotEmpty) {
+      final fetched = await getUserData(ownerId);
+      if (fetched != null) return fetched;
+      if (_mockOwners.containsKey(ownerId)) {
+        return _mockOwners[ownerId]!;
+      }
+    }
+    return UserModel(
+      uid: ownerId.isNotEmpty ? ownerId : 'owner_1',
+      email: 'owner@propertio.com',
+      username: 'Property Owner',
+      role: UserRole.propertyOwner,
+      photoUrl:
+          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+    );
+  }
+
+  String buildChatId(String uidA, String uidB) {
+    final ids = [uidA, uidB]..sort();
+    return '${ids[0]}_${ids[1]}';
+  }
+
+  Future<ChatThread> ensureChatThread({
+    required UserModel currentUser,
+    required UserModel otherUser,
+    PropertyModel? property,
+  }) async {
+    final chatId = buildChatId(currentUser.uid, otherUser.uid);
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    final existingLocal = _localUserChats[currentUser.uid]?[chatId];
+    if (existingLocal != null) {
+      return existingLocal;
+    }
+
+    final currentThread = ChatThread(
+      chatId: chatId,
+      otherUserId: otherUser.uid,
+      otherUserName: otherUser.username,
+      otherUserEmail: otherUser.email,
+      otherUserPhotoUrl: otherUser.photoUrl,
+      otherUserRole: otherUser.role.toShortString(),
+      lastMessage: property != null
+          ? 'Inquiring about ${property.title}'
+          : 'Say hello!',
+      lastTimestamp: now,
+      propertyId: property?.id,
+      propertyTitle: property?.title,
+    );
+
+    final recipientThread = ChatThread(
+      chatId: chatId,
+      otherUserId: currentUser.uid,
+      otherUserName: currentUser.username,
+      otherUserEmail: currentUser.email,
+      otherUserPhotoUrl: currentUser.photoUrl,
+      otherUserRole: currentUser.role.toShortString(),
+      lastMessage: property != null
+          ? 'Inquiring about ${property.title}'
+          : 'New conversation',
+      lastTimestamp: now,
+      propertyId: property?.id,
+      propertyTitle: property?.title,
+    );
+
+    _localUserChats.putIfAbsent(currentUser.uid, () => {})[chatId] =
+        currentThread;
+    _localUserChats.putIfAbsent(otherUser.uid, () => {})[chatId] =
+        recipientThread;
+
+    try {
+      final snap = await _dbRef
+          .child('user_chats')
+          .child(currentUser.uid)
+          .child(chatId)
+          .get();
+      if (snap.exists && snap.value is Map) {
+        final existing = ChatThread.fromMap(
+          Map<String, dynamic>.from(snap.value as Map),
+          chatId,
+        );
+        _localUserChats[currentUser.uid]![chatId] = existing;
+        return existing;
+      }
+
+      await _dbRef
+          .child('user_chats')
+          .child(currentUser.uid)
+          .child(chatId)
+          .set(currentThread.toMap());
+      await _dbRef
+          .child('user_chats')
+          .child(otherUser.uid)
+          .child(chatId)
+          .set(recipientThread.toMap());
+    } catch (_) {}
+
+    return currentThread;
+  }
+
+  Future<List<ChatThread>> getUserChats(String uid) async {
+    final Map<String, ChatThread> merged = {};
+
+    final local = _localUserChats[uid];
+    if (local != null) {
+      merged.addAll(local);
+    }
+
+    try {
+      final snap = await _dbRef.child('user_chats').child(uid).get();
+      if (snap.exists && snap.value is Map) {
+        final map = snap.value as Map<dynamic, dynamic>;
+        map.forEach((key, value) {
+          if (value is Map) {
+            final thread = ChatThread.fromMap(
+              Map<String, dynamic>.from(value),
+              key.toString(),
+            );
+            merged[thread.chatId] = thread;
+          }
+        });
+      }
+    } catch (_) {}
+
+    final list = merged.values.toList()
+      ..sort((a, b) => b.lastTimestamp.compareTo(a.lastTimestamp));
+    return list;
+  }
+
+  Future<List<ChatMessage>> getChatMessages(String chatId) async {
+    final List<ChatMessage> merged = [];
+    final seenIds = <String>{};
+
+    try {
+      final snap =
+          await _dbRef.child('chats').child(chatId).child('messages').get();
+      if (snap.exists && snap.value is Map) {
+        final map = snap.value as Map<dynamic, dynamic>;
+        map.forEach((key, value) {
+          if (value is Map) {
+            final msg = ChatMessage.fromMap(
+              Map<String, dynamic>.from(value),
+              key.toString(),
+            );
+            seenIds.add(msg.id);
+            merged.add(msg);
+          }
+        });
+      }
+    } catch (_) {}
+
+    final local = _localMessages[chatId] ?? [];
+    for (final msg in local) {
+      if (!seenIds.contains(msg.id)) {
+        merged.add(msg);
+      }
+    }
+
+    merged.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    return merged;
+  }
+
+  Stream<List<ChatMessage>> streamChatMessages(String chatId) {
+    return _dbRef
+        .child('chats')
+        .child(chatId)
+        .child('messages')
+        .onValue
+        .map((event) {
+      final list = <ChatMessage>[];
+      final seen = <String>{};
+      final value = event.snapshot.value;
+      if (value is Map) {
+        value.forEach((key, item) {
+          if (item is Map) {
+            final msg = ChatMessage.fromMap(
+              Map<String, dynamic>.from(item),
+              key.toString(),
+            );
+            seen.add(msg.id);
+            list.add(msg);
+          }
+        });
+      }
+      for (final msg in (_localMessages[chatId] ?? [])) {
+        if (!seen.contains(msg.id)) {
+          list.add(msg);
+        }
+      }
+      list.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      return list;
+    });
+  }
+
+  Future<ChatMessage> sendChatMessage({
+    required String chatId,
+    required UserModel sender,
+    required UserModel recipient,
+    required String text,
+    String type = 'text',
+    PropertyModel? property,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    String msgId = 'msg_$now';
+
+    try {
+      final newRef =
+          _dbRef.child('chats').child(chatId).child('messages').push();
+      msgId = newRef.key ?? msgId;
+      final message = ChatMessage(
+        id: msgId,
+        senderId: sender.uid,
+        text: text,
+        timestamp: now,
+        type: type,
+        propertyTitle: property?.title,
+      );
+      _localMessages.putIfAbsent(chatId, () => []).add(message);
+
+      await newRef.set(message.toMap());
+
+      final senderThread = ChatThread(
+        chatId: chatId,
+        otherUserId: recipient.uid,
+        otherUserName: recipient.username,
+        otherUserEmail: recipient.email,
+        otherUserPhotoUrl: recipient.photoUrl,
+        otherUserRole: recipient.role.toShortString(),
+        lastMessage: text,
+        lastTimestamp: now,
+        propertyId: property?.id,
+        propertyTitle: property?.title,
+      );
+      final recipientThread = ChatThread(
+        chatId: chatId,
+        otherUserId: sender.uid,
+        otherUserName: sender.username,
+        otherUserEmail: sender.email,
+        otherUserPhotoUrl: sender.photoUrl,
+        otherUserRole: sender.role.toShortString(),
+        lastMessage: text,
+        lastTimestamp: now,
+        propertyId: property?.id,
+        propertyTitle: property?.title,
+      );
+
+      _localUserChats.putIfAbsent(sender.uid, () => {})[chatId] = senderThread;
+      _localUserChats.putIfAbsent(recipient.uid, () => {})[chatId] =
+          recipientThread;
+
+      await _dbRef
+          .child('user_chats')
+          .child(sender.uid)
+          .child(chatId)
+          .set(senderThread.toMap());
+      await _dbRef
+          .child('user_chats')
+          .child(recipient.uid)
+          .child(chatId)
+          .set(recipientThread.toMap());
+
+      return message;
+    } catch (_) {
+      final message = ChatMessage(
+        id: msgId,
+        senderId: sender.uid,
+        text: text,
+        timestamp: now,
+        type: type,
+        propertyTitle: property?.title,
+      );
+      if (!(_localMessages[chatId]?.any((m) => m.id == msgId) ?? false)) {
+        _localMessages.putIfAbsent(chatId, () => []).add(message);
+      }
+      return message;
+    }
   }
 }

@@ -5,7 +5,8 @@ import 'database_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  GoogleSignIn? _googleSignInInstance;
+  GoogleSignIn get _googleSignIn => _googleSignInInstance ??= GoogleSignIn();
   final DatabaseService _db = DatabaseService();
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
@@ -124,11 +125,47 @@ class AuthService {
     }
   }
 
+  // Update Firebase Auth Display Name
+  Future<void> updateDisplayName(String username) async {
+    try {
+      await _auth.currentUser?.updateDisplayName(username);
+    } catch (_) {}
+  }
+
+  // Change Password for email/password accounts
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('No signed-in user found. Please log in again.');
+    }
+
+    final email = user.email;
+    if (email == null || email.isEmpty) {
+      throw Exception('Password change is only available for email accounts.');
+    }
+
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: currentPassword,
+      );
+      await user.reauthenticateWithCredential(credential);
+      await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_handleAuthException(e));
+    } catch (e) {
+      throw Exception('Failed to update password: ${e.toString()}');
+    }
+  }
+
   // Sign Out
   Future<void> signOut() async {
     try {
       await _auth.signOut();
-      await _googleSignIn.signOut();
+      await _googleSignInInstance?.signOut();
     } catch (_) {}
   }
 

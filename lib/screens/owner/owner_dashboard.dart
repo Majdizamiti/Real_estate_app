@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
@@ -20,6 +21,10 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PropertyProvider>(context, listen: false).fetchProperties();
+      final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
+      if (uid.isNotEmpty) {
+        Provider.of<ChatProvider>(context, listen: false).loadChats(uid);
+      }
     });
   }
 
@@ -27,6 +32,7 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final propertyProvider = Provider.of<PropertyProvider>(context);
+    final chatProvider = Provider.of<ChatProvider>(context);
 
     final currentOwnerId = authProvider.user?.uid ?? '';
 
@@ -45,6 +51,20 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 18),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
+            tooltip: 'Messages',
+            onPressed: () {
+              Navigator.pushNamed(context, AppRoutes.messages);
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined, color: Colors.white),
+            tooltip: 'Settings',
+            onPressed: () {
+              Navigator.pushNamed(context, AppRoutes.settings);
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
@@ -127,7 +147,17 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
               children: [
                 Expanded(child: _statCard('My Listings', '${myProperties.length}', Icons.house, Colors.blue)),
                 const SizedBox(width: 12),
-                Expanded(child: _statCard('Inquiries', '0', Icons.mail, Colors.orange)),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.messages),
+                    child: _statCard(
+                      'Inquiries',
+                      '${chatProvider.threads.length}',
+                      Icons.mail,
+                      Colors.orange,
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(child: _statCard('Views', '0', Icons.visibility, Colors.purple)),
               ],

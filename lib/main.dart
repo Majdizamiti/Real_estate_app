@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'firebase_options.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/property_provider.dart';
+import 'providers/chat_provider.dart';
 import 'utils/app_colors.dart';
 import 'utils/app_routes.dart';
 
@@ -18,12 +20,16 @@ import 'screens/client/home_screen.dart';
 import 'screens/client/property_details_screen.dart';
 import 'screens/owner/owner_dashboard.dart';
 import 'screens/owner/add_property_screen.dart';
+import 'screens/settings/settings_screen.dart';
+import 'screens/chat/messages_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   } catch (_) {}
 
   SystemChrome.setSystemUIOverlayStyle(
@@ -45,6 +51,7 @@ class PropertioApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => PropertyProvider()),
+        ChangeNotifierProvider(create: (_) => ChatProvider()),
       ],
       child: MaterialApp(
         title: 'Propertio',
@@ -69,6 +76,8 @@ class PropertioApp extends StatelessWidget {
           AppRoutes.propertyDetails: (context) => const PropertyDetailsScreen(),
           AppRoutes.ownerDashboard: (context) => const OwnerDashboard(),
           AppRoutes.addProperty: (context) => const AddPropertyScreen(),
+          AppRoutes.settings: (context) => const SettingsScreen(),
+          AppRoutes.messages: (context) => const MessagesScreen(),
         },
       ),
     );
