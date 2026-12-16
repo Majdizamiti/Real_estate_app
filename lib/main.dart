@@ -22,12 +22,14 @@ import 'screens/onboarding_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/client/home_screen.dart';
+import 'screens/client/all_properties_screen.dart';
 import 'screens/client/property_details_screen.dart';
 import 'screens/client/news_screen.dart';
 import 'screens/owner/owner_dashboard.dart';
 import 'screens/owner/add_property_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'screens/chat/messages_screen.dart';
+import 'screens/bookings/bookings_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -116,7 +118,13 @@ class PropertioApp extends StatelessWidget {
               AppRoutes.onboarding: (context) => const OnboardingScreen(),
               AppRoutes.login: (context) => const LoginScreen(),
               AppRoutes.register: (context) => const RegisterScreen(),
-              AppRoutes.clientHome: (context) => const HomeScreen(),
+              AppRoutes.clientHome: (context) {
+                final args = ModalRoute.of(context)?.settings.arguments;
+                return HomeScreen(initialTabIndex: args is int ? args : 0);
+              },
+              AppRoutes.allProperties: (context) => const AllPropertiesScreen(),
+              AppRoutes.myTours: (context) => const BookingsScreen.myTours(),
+              AppRoutes.tourRequests: (context) => const BookingsScreen.tourRequests(),
               AppRoutes.propertyDetails: (context) => const PropertyDetailsScreen(),
               AppRoutes.ownerDashboard: (context) => const OwnerDashboard(),
               AppRoutes.addProperty: (context) => const AddPropertyScreen(),

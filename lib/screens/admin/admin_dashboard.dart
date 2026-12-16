@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
+import '../../utils/formatters.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -13,6 +14,16 @@ class AdminDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final propertyProvider = Provider.of<PropertyProvider>(context);
+
+    // All tiles are derived from live catalogue data; there is no user
+    // directory, approval queue, or reporting system behind this screen yet.
+    final properties = propertyProvider.properties;
+    final listingOwnerCount =
+        properties.map((property) => property.ownerId).toSet().length;
+    final averagePrice = properties.isEmpty
+        ? 0
+        : properties.fold<double>(0, (sum, property) => sum + property.price) /
+            properties.length;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -55,10 +66,10 @@ class AdminDashboard extends StatelessWidget {
               crossAxisSpacing: 16,
               mainAxisSpacing: 16,
               children: [
-                _metricTile('Total Users', '1,280', Icons.people, Colors.indigo),
-                _metricTile('Properties', '${propertyProvider.properties.length}', Icons.apartment, Colors.green),
-                _metricTile('Pending Approval', '5', Icons.pending_actions, Colors.amber),
-                _metricTile('Reported Issues', '0', Icons.shield, Colors.redAccent),
+                _metricTile('Properties', '${properties.length}', Icons.apartment, Colors.green),
+                _metricTile('Listing Owners', '$listingOwnerCount', Icons.people, Colors.indigo),
+                _metricTile('Featured', '${propertyProvider.featuredProperties.length}', Icons.star_rounded, Colors.amber),
+                _metricTile('Avg. Price', formatPrice(context, averagePrice), Icons.attach_money, Colors.redAccent),
               ],
             ),
             const SizedBox(height: 28),
@@ -100,7 +111,7 @@ class AdminDashboard extends StatelessWidget {
                       style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     subtitle: Text(
-                      '${prop.type} • ${prop.price.round()} TND • ${prop.address}',
+                      '${prop.type} • ${formatPrice(context, prop.price)} • ${prop.address}',
                       style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted),
                     ),
                     trailing: Container(

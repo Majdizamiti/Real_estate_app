@@ -14,8 +14,17 @@ class PropertyProvider with ChangeNotifier {
   
   // Filter Sheet Values
   String _filterType = 'All';
-  double _filterMaxSqft = 5000.0;
-  RangeValues _filterPriceRange = const RangeValues(3000.0, 10000.0);
+
+  // Top of the size slider; treated as "no size constraint" (see
+  // fetchProperties) so the default filter never hides large listings.
+  static const double maxFilterSqft = 10000.0;
+  double _filterMaxSqft = maxFilterSqft;
+
+  // Slider bounds are derived from the loaded catalogue (see
+  // fetchProperties) so the price range always spans real listing prices.
+  // The initial value is only a fallback until the first fetch completes.
+  RangeValues _priceBounds = const RangeValues(0, 1000000);
+  RangeValues _filterPriceRange = const RangeValues(0, 1000000);
 
   List<PropertyModel> get properties => _properties;
   bool get isLoading => _isLoading;
@@ -25,6 +34,7 @@ class PropertyProvider with ChangeNotifier {
 
   String get filterType => _filterType;
   double get filterMaxSqft => _filterMaxSqft;
+  RangeValues get priceBounds => _priceBounds;
   RangeValues get filterPriceRange => _filterPriceRange;
 
   PropertyProvider() {
@@ -107,8 +117,9 @@ class PropertyProvider with ChangeNotifier {
 
   void resetFilters() {
     _filterType = 'All';
-    _filterMaxSqft = 5000.0;
-    _filterPriceRange = const RangeValues(3000.0, 10000.0);
+    _selectedCategory = 'All';
+    _filterMaxSqft = maxFilterSqft;
+    _filterPriceRange = _priceBounds;
     fetchProperties();
   }
 
@@ -121,6 +132,16 @@ class PropertyProvider with ChangeNotifier {
     );
   }
 
+  // A price endpoint sitting on a slider bound means "no constraint", so
+  // applying the default/full range never hides listings — including any
+  // priced above the slider maximum.
+  double? _effectivePriceBound(double? value, {required bool isMin}) {
+    if (value == null) return null;
+    if (isMin && value <= _priceBounds.start) return null;
+    if (!isMin && value >= _priceBounds.end) return null;
+    return value;
+  }
+
   Future<void> fetchProperties({
     double? minPrice,
     double? maxPrice,
@@ -129,13 +150,53 @@ class PropertyProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    final filterActive = _filterPriceRange.start > _priceBounds.start ||
+        _filterPriceRange.end < _priceBounds.end;
+    final effectiveMinPrice = _effectivePriceBound(
+      minPrice ?? (filterActive ? _filterPriceRange.start : null),
+      isMin: true,
+    );
+    final effectiveMaxPrice = _effectivePriceBound(
+      maxPrice ?? (filterActive ? _filterPriceRange.end : null),
+      isMin: false,
+    );
+
     _properties = await _db.getProperties(
       category: _selectedCategory,
       searchQuery: _searchQuery,
-      minPrice: minPrice ?? (_filterPriceRange.start > 3000 ? _filterPriceRange.start : null),
-      maxPrice: maxPrice ?? (_filterPriceRange.end < 10000 ? _filterPriceRange.end : null),
-      maxSqft: maxSqft,
+      minPrice: effectiveMinPrice,
+      maxPrice: effectiveMaxPrice,
+      maxSqft: (maxSqft != null && maxSqft >= maxFilterSqft) ? null : maxSqft,
     );
+
+    // Refresh the slider bounds from price-unconstrained results so the
+    // range always covers the listings it is able to filter.
+    if (effectiveMinPrice == null &&
+        effectiveMaxPrice == null &&
+        _properties.isNotEmpty) {
+      var min = _properties.first.price;
+      var max = _properties.first.price;
+      for (final property in _properties) {
+        if (property.price < min) min = property.price;
+        if (property.price > max) max = property.price;
+      }
+      if (max <= min) max = min + 1000;
+      final newBounds = RangeValues(min, max);
+      // Keep the sheet selection in step when it still held the old
+      // full range, then clamp it inside the new bounds either way.
+      if (_filterPriceRange == _priceBounds) {
+        _filterPriceRange = newBounds;
+      }
+      _priceBounds = newBounds;
+      _filterPriceRange = RangeValues(
+        _filterPriceRange.start
+            .clamp(_priceBounds.start, _priceBounds.end)
+            .toDouble(),
+        _filterPriceRange.end
+            .clamp(_priceBounds.start, _priceBounds.end)
+            .toDouble(),
+      );
+    }
 
     _isLoading = false;
     notifyListeners();
@@ -160,6 +221,11 @@ class PropertyProvider with ChangeNotifier {
         imageUrl: property.imageUrl,
         isFeatured: property.isFeatured,
         ownerId: property.ownerId,
+        latitude: property.latitude,
+        longitude: property.longitude,
+        amenities: property.amenities,
+        interiorDetails: property.interiorDetails,
+        constructionDetails: property.constructionDetails,
       );
 
       _properties.insert(0, newProp);

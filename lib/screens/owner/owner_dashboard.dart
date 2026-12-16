@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../providers/theme_provider.dart';
+import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import '../client/widgets/property_card.dart';
@@ -18,6 +19,8 @@ class OwnerDashboard extends StatefulWidget {
 }
 
 class _OwnerDashboardState extends State<OwnerDashboard> {
+  int _pendingTourCount = 0;
+
   @override
   void initState() {
     super.initState();
@@ -26,7 +29,17 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
       final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
       if (uid.isNotEmpty) {
         Provider.of<ChatProvider>(context, listen: false).loadChats(uid);
+        _loadPendingTourCount(uid);
       }
+    });
+  }
+
+  Future<void> _loadPendingTourCount(String uid) async {
+    if (uid.isEmpty) return;
+    final bookings = await DatabaseService().getBookingsForOwner(uid);
+    if (!mounted) return;
+    setState(() {
+      _pendingTourCount = bookings.where((b) => b.isPending).length;
     });
   }
 
@@ -151,6 +164,31 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+
+            // Tour Requests Action Button
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await Navigator.pushNamed(context, AppRoutes.tourRequests);
+                  if (mounted) _loadPendingTourCount(currentOwnerId);
+                },
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: Text(
+                  _pendingTourCount > 0
+                      ? 'Tour Requests ($_pendingTourCount pending)'
+                      : 'Tour Requests',
+                  style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: BorderSide(color: AppColors.primary.withOpacity(0.35)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
 
             // Statistics Overview Cards
@@ -170,7 +208,14 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: _statCard('Views', '0', Icons.visibility, Colors.purple)),
+                Expanded(
+                  child: _statCard(
+                    'Featured',
+                    '${myProperties.where((p) => p.isFeatured).length}',
+                    Icons.star_rounded,
+                    Colors.purple,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 28),

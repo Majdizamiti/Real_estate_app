@@ -12,12 +12,13 @@ import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../services/database_service.dart';
 import '../../services/notification_service.dart';
-import '../../services/ad_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_localizations.dart';
+import '../../utils/formatters.dart';
 import '../chat/call_screen.dart';
 import '../chat/chat_screen.dart';
 import 'owner_profile_screen.dart';
+import 'widgets/book_tour_sheet.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
   final PropertyModel? property;
@@ -32,8 +33,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   final DatabaseService _db = DatabaseService();
   final MapController _mapController = MapController();
   static final Map<String, LatLng> _geocodeCache = {};
-
-  String _selectedMapCategory = 'Location Map';
 
   bool _isAmenitiesExpanded = false;
   bool _isInteriorExpanded = false;
@@ -438,7 +437,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '${prop.price.round()} TND',
+                                      formatPrice(context, prop.price),
                                       style: GoogleFonts.poppins(
                                         fontSize: 20,
                                         fontWeight: FontWeight.bold,
@@ -462,7 +461,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '(${prop.sqft.round()}sqft)',
+                                      '(${formatInteger(context, prop.sqft)}sqft)',
                                       style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         color: AppColors.textMuted,
@@ -610,17 +609,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                     height: 1.5,
                                   ),
                                 ),
-                                const SizedBox(height: 10),
-                                Row(
-                                  children: List.generate(
-                                    5,
-                                    (index) => const Icon(
-                                      Icons.star_rounded,
-                                      color: Color(0xFFFF9F43),
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
@@ -630,24 +618,29 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     const SizedBox(height: 20),
 
                     // Accordion Sections (Amenities, Interior, Construction)
-                    _accordionSection(
-                      title: 'Amenities',
-                      isExpanded: _isAmenitiesExpanded,
-                      onToggle: () => setState(() => _isAmenitiesExpanded = !_isAmenitiesExpanded),
-                      items: ['Swimming Pool', '24/7 Security', 'Gym & Fitness Center', 'Balcony View', 'Parking Garage'],
-                    ),
-                    _accordionSection(
-                      title: 'Interior Details',
-                      isExpanded: _isInteriorExpanded,
-                      onToggle: () => setState(() => _isInteriorExpanded = !_isInteriorExpanded),
-                      items: ['Hardwood Flooring', 'Central Air Conditioning', 'Modular Kitchen', 'Walk-in Closet'],
-                    ),
-                    _accordionSection(
-                      title: 'Construction Details',
-                      isExpanded: _isConstructionExpanded,
-                      onToggle: () => setState(() => _isConstructionExpanded = !_isConstructionExpanded),
-                      items: ['Built in 2022', 'Reinforced Concrete Structure', 'Earthquake Resistant', 'Premium Glass Windows'],
-                    ),
+                    // Rendered from the property's own data; a section is
+                    // hidden when the owner provided no entries for it.
+                    if (prop.amenities.isNotEmpty)
+                      _accordionSection(
+                        title: 'Amenities',
+                        isExpanded: _isAmenitiesExpanded,
+                        onToggle: () => setState(() => _isAmenitiesExpanded = !_isAmenitiesExpanded),
+                        items: prop.amenities,
+                      ),
+                    if (prop.interiorDetails.isNotEmpty)
+                      _accordionSection(
+                        title: 'Interior Details',
+                        isExpanded: _isInteriorExpanded,
+                        onToggle: () => setState(() => _isInteriorExpanded = !_isInteriorExpanded),
+                        items: prop.interiorDetails,
+                      ),
+                    if (prop.constructionDetails.isNotEmpty)
+                      _accordionSection(
+                        title: 'Construction Details',
+                        isExpanded: _isConstructionExpanded,
+                        onToggle: () => setState(() => _isConstructionExpanded = !_isConstructionExpanded),
+                        items: prop.constructionDetails,
+                      ),
                     const SizedBox(height: 24),
 
                     // Location Map & Details Section
@@ -660,36 +653,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-
-                    // Filter Pills (Location Map | Hospital | School)
-                    Row(
-                      children: ['Location Map', 'Hospital', 'School'].map((cat) {
-                        final isSelected = _selectedMapCategory == cat;
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedMapCategory = cat),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 12),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFFED5555) : AppColors.surface,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected ? const Color(0xFFED5555) : AppColors.inputBorder,
-                              ),
-                            ),
-                            child: Text(
-                              cat,
-                              style: GoogleFonts.poppins(
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                color: isSelected ? Colors.white : AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
 
                     // Location Map Widget (interactive, OpenStreetMap)
                     Container(
@@ -859,56 +822,22 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     );
   }
 
-  void _onBookTour(PropertyModel prop) {
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now().add(const Duration(days: 1)),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
-    ).then((selectedDate) async {
-      if (selectedDate != null && mounted) {
-        final loc = AppLocalizations.of(context);
-        
-        // 1. Notify client locally
-        NotificationService().showNotification(
-          title: loc.translate('tour_booked_title'),
-          body: loc.translate('tour_booked_body'),
-          payload: 'home',
-        );
-
-        // Capture user before async gap
-        final currentAuthUser = Provider.of<AuthProvider>(context, listen: false).user;
-
-        // 2. Notify property owner in database
-        final dbService = DatabaseService();
-        await dbService.sendOwnerNotification(
-          ownerId: prop.ownerId,
-          title: loc.translate('tour_booked_title'),
-          body: 'A client has booked a tour for your property "${prop.title}" on ${selectedDate.toLocal().toString().split(' ')[0]}.',
-          propertyId: prop.id,
-        );
-
-        // If current user is also logged in as owner on this device, show a notification to them
-        if (currentAuthUser != null && currentAuthUser.uid == prop.ownerId) {
-          NotificationService().showNotification(
-            title: loc.translate('tour_booked_title'),
-            body: 'New tour booking received for "${prop.title}".',
-            payload: 'dashboard',
-          );
-        }
-
-        AdService().showInterstitialAd();
-        
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(loc.translate('tour_booked_body')),
-              backgroundColor: Colors.green,
-            ),
-          );
-        }
-      }
-    });
+  Future<void> _onBookTour(PropertyModel prop) async {
+    final owner = await _getOwner(prop.ownerId);
+    if (!mounted) return;
+    final booking = await showBookTourSheet(
+      context,
+      property: prop,
+      owner: owner,
+    );
+    if (booking != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tour requested — the owner will confirm shortly.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
   }
 
   Widget _specItem(IconData icon, String text) {

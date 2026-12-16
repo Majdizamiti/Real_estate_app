@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../models/property_model.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_routes.dart';
+import '../../../utils/formatters.dart';
 
 class PropertyCard extends StatelessWidget {
   final PropertyModel property;
@@ -24,11 +25,11 @@ class PropertyCard extends StatelessWidget {
           arguments: property,
         );
       },
-      child: isHorizontal ? _buildHorizontalCard() : _buildVerticalCard(),
+      child: isHorizontal ? _buildHorizontalCard(context) : _buildVerticalCard(context),
     );
   }
 
-  Widget _buildHorizontalCard() {
+  Widget _buildHorizontalCard(BuildContext context) {
     return Container(
       width: 270,
       margin: const EdgeInsets.only(right: 16),
@@ -87,7 +88,7 @@ class PropertyCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${property.price.round()} TND',
+                      formatPrice(context, property.price),
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -113,7 +114,7 @@ class PropertyCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '(${property.sqft.round()}sqft)',
+                      '(${formatInteger(context, property.sqft)}sqft)',
                       style: GoogleFonts.poppins(
                         fontSize: 10,
                         color: AppColors.textMuted,
@@ -138,7 +139,7 @@ class PropertyCard extends StatelessWidget {
     );
   }
 
-  Widget _buildVerticalCard() {
+  Widget _buildVerticalCard(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
@@ -194,7 +195,7 @@ class PropertyCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${property.price.round()} TND',
+                      formatPrice(context, property.price),
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -224,7 +225,7 @@ class PropertyCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    _specItem(Icons.square_foot, '${property.sqft.round()}sqft'),
+                    _specItem(Icons.square_foot, '${formatInteger(context, property.sqft)}sqft'),
                     const SizedBox(width: 12),
                     _specItem(Icons.bed, '${property.bedrooms}'),
                     const SizedBox(width: 12),

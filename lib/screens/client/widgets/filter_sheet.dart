@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/property_provider.dart';
 import '../../../utils/app_colors.dart';
+import '../../../utils/formatters.dart';
 
 class FilterSheet extends StatefulWidget {
   const FilterSheet({super.key});
@@ -157,9 +158,9 @@ class _FilterSheetState extends State<FilterSheet> {
               ),
               child: RangeSlider(
                 values: propertyProvider.filterPriceRange,
-                min: 1000,
-                max: 20000,
-                divisions: 19,
+                min: propertyProvider.priceBounds.start,
+                max: propertyProvider.priceBounds.end,
+                divisions: 100,
                 onChanged: (values) {
                   propertyProvider.setFilterPriceRange(values);
                 },
@@ -175,7 +176,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '${propertyProvider.filterPriceRange.start.round()} TND',
+                    formatPrice(context, propertyProvider.filterPriceRange.start),
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -190,7 +191,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '${propertyProvider.filterPriceRange.end.round()} TND',
+                    formatPrice(context, propertyProvider.filterPriceRange.end),
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
