@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 
@@ -18,7 +19,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _navigateToNext() async {
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.delayed(const Duration(seconds: 3));
     if (mounted) {
       Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
     }
@@ -44,29 +45,18 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
           Center(
-            child: Row(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primary,
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'b',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
+                SizedBox(
+                  width: 180,
+                  height: 180,
+                  child: Lottie.network(
+                    'https://lottie.host/c2c8c53d-db0b-4035-a871-87b9d21d1d98/teu6MLUwYe.lottie',
+                    fit: BoxFit.contain,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(height: 16),
                 Text(
                   'Propertio',
                   style: GoogleFonts.poppins(
