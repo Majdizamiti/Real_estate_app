@@ -135,27 +135,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  Stack(
-                    children: [
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundColor: AppColors.primaryLight,
-                        backgroundImage: NetworkImage(peerPhoto),
-                      ),
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 11,
-                          height: 11,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF22C55E),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                        ),
-                      ),
-                    ],
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.primaryLight,
+                    backgroundImage: NetworkImage(peerPhoto),
                   ),
                   const SizedBox(width: 10),
                   Expanded(

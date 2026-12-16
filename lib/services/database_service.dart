@@ -254,6 +254,25 @@ class DatabaseService {
         ownerId: 'owner_1',
         latitude: 40.7128,
         longitude: -74.0060,
+        amenities: const [
+          'Swimming Pool',
+          '24/7 Security',
+          'Gym & Fitness Center',
+          'Balcony View',
+          'Parking Garage',
+        ],
+        interiorDetails: const [
+          'Hardwood Flooring',
+          'Central Air Conditioning',
+          'Modular Kitchen',
+          'Walk-in Closet',
+        ],
+        constructionDetails: const [
+          'Built in 2022',
+          'Reinforced Concrete Structure',
+          'Earthquake Resistant',
+          'Premium Glass Windows',
+        ],
       ),
       PropertyModel(
         id: 'prop_2',
@@ -270,6 +289,13 @@ class DatabaseService {
         ownerId: 'owner_1',
         latitude: 40.7130,
         longitude: -74.0055,
+        amenities: const ['Private Garden', 'Garage', 'Terrace'],
+        interiorDetails: const [
+          'Fireplace',
+          'Central Heating',
+          'Fitted Wardrobe',
+        ],
+        constructionDetails: const ['Built in 2018', 'Brick Structure'],
       ),
       PropertyModel(
         id: 'prop_3',
@@ -286,6 +312,16 @@ class DatabaseService {
         ownerId: 'owner_2',
         latitude: 40.7140,
         longitude: -74.0040,
+        amenities: const ['Rooftop Terrace', 'Elevator', 'Security Concierge'],
+        interiorDetails: const [
+          'Marble Flooring',
+          'Balcony',
+          'Walk-in Closet',
+        ],
+        constructionDetails: const [
+          'Built in 2021',
+          'Reinforced Concrete Structure',
+        ],
       ),
       PropertyModel(
         id: 'prop_4',
@@ -302,6 +338,18 @@ class DatabaseService {
         ownerId: 'owner_2',
         latitude: 34.0522,
         longitude: -118.2437,
+        amenities: const [
+          'Infinity Pool',
+          'Home Cinema',
+          'Smart Home System',
+          '2-Car Garage',
+        ],
+        interiorDetails: const [
+          'Floor-to-Ceiling Windows',
+          'Wine Cellar',
+          'Spa Bathroom',
+        ],
+        constructionDetails: const ['Built in 2023', 'Steel Frame Structure'],
       ),
       PropertyModel(
         id: 'prop_5',
@@ -318,6 +366,21 @@ class DatabaseService {
         ownerId: 'owner_3',
         latitude: 40.7527,
         longitude: -73.9822,
+        amenities: const [
+          'Meeting Rooms',
+          '24/7 Access',
+          'Fiber Internet',
+          'Reception Desk',
+        ],
+        interiorDetails: const [
+          'Open-plan Workspace',
+          'Glass Partitions',
+          'Kitchenette',
+        ],
+        constructionDetails: const [
+          'Built in 2019',
+          'Reinforced Concrete Structure',
+        ],
       ),
       PropertyModel(
         id: 'prop_6',
@@ -334,6 +397,9 @@ class DatabaseService {
         ownerId: 'owner_3',
         latitude: 30.2672,
         longitude: -97.7431,
+        // Land has no interior/construction details; those sections are
+        // hidden on the details screen when the lists are empty.
+        amenities: const ['Fenced Perimeter', 'Water Access', 'Road Access'],
       ),
     ];
   }

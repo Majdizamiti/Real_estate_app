@@ -384,28 +384,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.primaryLight,
-                    backgroundImage: NetworkImage(avatarUrl),
-                  ),
-                  if (thread.isOnline)
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF22C55E),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                      ),
-                    ),
-                ],
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.primaryLight,
+                backgroundImage: NetworkImage(avatarUrl),
               ),
               const SizedBox(width: 14),
               Expanded(

@@ -50,7 +50,6 @@ class ChatThread {
   final int lastTimestamp;
   final String? propertyId;
   final String? propertyTitle;
-  final bool isOnline;
 
   ChatThread({
     required this.chatId,
@@ -63,7 +62,6 @@ class ChatThread {
     required this.lastTimestamp,
     this.propertyId,
     this.propertyTitle,
-    this.isOnline = true,
   });
 
   Map<String, dynamic> toMap() {
@@ -78,7 +76,6 @@ class ChatThread {
       'lastTimestamp': lastTimestamp,
       'propertyId': propertyId,
       'propertyTitle': propertyTitle,
-      'isOnline': isOnline,
     };
   }
 
@@ -94,7 +91,6 @@ class ChatThread {
       lastTimestamp: (map['lastTimestamp'] as num?)?.toInt() ?? 0,
       propertyId: map['propertyId'],
       propertyTitle: map['propertyTitle'],
-      isOnline: map['isOnline'] ?? true,
     );
   }
 
@@ -115,7 +111,6 @@ class ChatThread {
       lastTimestamp: lastTimestamp ?? this.lastTimestamp,
       propertyId: propertyId ?? this.propertyId,
       propertyTitle: propertyTitle ?? this.propertyTitle,
-      isOnline: isOnline,
     );
   }
 }

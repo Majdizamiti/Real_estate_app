@@ -221,6 +221,11 @@ class PropertyProvider with ChangeNotifier {
         imageUrl: property.imageUrl,
         isFeatured: property.isFeatured,
         ownerId: property.ownerId,
+        latitude: property.latitude,
+        longitude: property.longitude,
+        amenities: property.amenities,
+        interiorDetails: property.interiorDetails,
+        constructionDetails: property.constructionDetails,
       );
 
       _properties.insert(0, newProp);

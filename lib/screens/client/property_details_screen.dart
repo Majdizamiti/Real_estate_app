@@ -608,17 +608,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                     height: 1.5,
                                   ),
                                 ),
-                                const SizedBox(height: 10),
-                                Row(
-                                  children: List.generate(
-                                    5,
-                                    (index) => const Icon(
-                                      Icons.star_rounded,
-                                      color: Color(0xFFFF9F43),
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
@@ -628,24 +617,29 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                     const SizedBox(height: 20),
 
                     // Accordion Sections (Amenities, Interior, Construction)
-                    _accordionSection(
-                      title: 'Amenities',
-                      isExpanded: _isAmenitiesExpanded,
-                      onToggle: () => setState(() => _isAmenitiesExpanded = !_isAmenitiesExpanded),
-                      items: ['Swimming Pool', '24/7 Security', 'Gym & Fitness Center', 'Balcony View', 'Parking Garage'],
-                    ),
-                    _accordionSection(
-                      title: 'Interior Details',
-                      isExpanded: _isInteriorExpanded,
-                      onToggle: () => setState(() => _isInteriorExpanded = !_isInteriorExpanded),
-                      items: ['Hardwood Flooring', 'Central Air Conditioning', 'Modular Kitchen', 'Walk-in Closet'],
-                    ),
-                    _accordionSection(
-                      title: 'Construction Details',
-                      isExpanded: _isConstructionExpanded,
-                      onToggle: () => setState(() => _isConstructionExpanded = !_isConstructionExpanded),
-                      items: ['Built in 2022', 'Reinforced Concrete Structure', 'Earthquake Resistant', 'Premium Glass Windows'],
-                    ),
+                    // Rendered from the property's own data; a section is
+                    // hidden when the owner provided no entries for it.
+                    if (prop.amenities.isNotEmpty)
+                      _accordionSection(
+                        title: 'Amenities',
+                        isExpanded: _isAmenitiesExpanded,
+                        onToggle: () => setState(() => _isAmenitiesExpanded = !_isAmenitiesExpanded),
+                        items: prop.amenities,
+                      ),
+                    if (prop.interiorDetails.isNotEmpty)
+                      _accordionSection(
+                        title: 'Interior Details',
+                        isExpanded: _isInteriorExpanded,
+                        onToggle: () => setState(() => _isInteriorExpanded = !_isInteriorExpanded),
+                        items: prop.interiorDetails,
+                      ),
+                    if (prop.constructionDetails.isNotEmpty)
+                      _accordionSection(
+                        title: 'Construction Details',
+                        isExpanded: _isConstructionExpanded,
+                        onToggle: () => setState(() => _isConstructionExpanded = !_isConstructionExpanded),
+                        items: prop.constructionDetails,
+                      ),
                     const SizedBox(height: 24),
 
                     // Location Map & Details Section

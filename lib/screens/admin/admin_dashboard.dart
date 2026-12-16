@@ -14,6 +14,16 @@ class AdminDashboard extends StatelessWidget {
     final authProvider = Provider.of<AuthProvider>(context);
     final propertyProvider = Provider.of<PropertyProvider>(context);
 
+    // All tiles are derived from live catalogue data; there is no user
+    // directory, approval queue, or reporting system behind this screen yet.
+    final properties = propertyProvider.properties;
+    final listingOwnerCount =
+        properties.map((property) => property.ownerId).toSet().length;
+    final averagePrice = properties.isEmpty
+        ? 0
+        : properties.fold<double>(0, (sum, property) => sum + property.price) /
+            properties.length;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -55,10 +65,10 @@ class AdminDashboard extends StatelessWidget {
               crossAxisSpacing: 16,
               mainAxisSpacing: 16,
               children: [
-                _metricTile('Total Users', '1,280', Icons.people, Colors.indigo),
-                _metricTile('Properties', '${propertyProvider.properties.length}', Icons.apartment, Colors.green),
-                _metricTile('Pending Approval', '5', Icons.pending_actions, Colors.amber),
-                _metricTile('Reported Issues', '0', Icons.shield, Colors.redAccent),
+                _metricTile('Properties', '${properties.length}', Icons.apartment, Colors.green),
+                _metricTile('Listing Owners', '$listingOwnerCount', Icons.people, Colors.indigo),
+                _metricTile('Featured', '${propertyProvider.featuredProperties.length}', Icons.star_rounded, Colors.amber),
+                _metricTile('Avg. Price', '${averagePrice.round()} TND', Icons.attach_money, Colors.redAccent),
               ],
             ),
             const SizedBox(height: 28),

@@ -170,7 +170,14 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: _statCard('Views', '0', Icons.visibility, Colors.purple)),
+                Expanded(
+                  child: _statCard(
+                    'Featured',
+                    '${myProperties.where((p) => p.isFeatured).length}',
+                    Icons.star_rounded,
+                    Colors.purple,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 28),
