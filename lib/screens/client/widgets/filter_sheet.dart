@@ -157,9 +157,9 @@ class _FilterSheetState extends State<FilterSheet> {
               ),
               child: RangeSlider(
                 values: propertyProvider.filterPriceRange,
-                min: 1000,
-                max: 20000,
-                divisions: 19,
+                min: propertyProvider.priceBounds.start,
+                max: propertyProvider.priceBounds.end,
+                divisions: 100,
                 onChanged: (values) {
                   propertyProvider.setFilterPriceRange(values);
                 },
