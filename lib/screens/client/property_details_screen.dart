@@ -11,7 +11,10 @@ import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../services/database_service.dart';
+import '../../services/notification_service.dart';
+import '../../services/ad_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_localizations.dart';
 import '../chat/call_screen.dart';
 import '../chat/chat_screen.dart';
 import 'owner_profile_screen.dart';
@@ -27,15 +30,47 @@ class PropertyDetailsScreen extends StatefulWidget {
 
 class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   final DatabaseService _db = DatabaseService();
+  final MapController _mapController = MapController();
+  static final Map<String, LatLng> _geocodeCache = {};
+
   String _selectedMapCategory = 'Location Map';
 
   bool _isAmenitiesExpanded = false;
   bool _isInteriorExpanded = false;
   bool _isConstructionExpanded = false;
-  bool _isMapLoading = true;
+  bool _isMapLoading = false;
   LatLng? _mapCenter;
   Future<UserModel>? _ownerFuture;
   String? _loadedOwnerId;
+
+  static LatLng? _quickMatchAddress(String address) {
+    final lower = address.toLowerCase();
+    if (lower.contains('new york') || lower.contains('manhattan') || lower.contains(' ny')) {
+      return const LatLng(40.7128, -74.0060);
+    }
+    if (lower.contains('los angeles') || lower.contains('la')) {
+      return const LatLng(34.0522, -118.2437);
+    }
+    if (lower.contains('austin')) {
+      return const LatLng(30.2672, -97.7431);
+    }
+    if (lower.contains('miami')) {
+      return const LatLng(25.7617, -80.1918);
+    }
+    if (lower.contains('chicago')) {
+      return const LatLng(41.8781, -87.6298);
+    }
+    if (lower.contains('san francisco')) {
+      return const LatLng(37.7749, -122.4194);
+    }
+    if (lower.contains('london')) {
+      return const LatLng(51.5074, -0.1278);
+    }
+    if (lower.contains('paris')) {
+      return const LatLng(48.8566, 2.3522);
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -66,15 +101,16 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80',
           isFeatured: true,
           ownerId: 'owner_1',
+          latitude: 40.7128,
+          longitude: -74.0060,
         );
   }
 
-  /// Resolves the property's latitude/longitude from its address using
-  /// OpenStreetMap Nominatim + Photon fallbacks (works globally, no API key).
+  /// Resolves the property's coordinates non-blockingly for instant map display.
   Future<void> _resolveCoordinates() async {
     final prop = _currentProperty();
 
-    // Use stored coordinates if the property already has them
+    // 1. Stored coordinates on property model
     if (prop.latitude != null && prop.longitude != null) {
       if (mounted) {
         setState(() {
@@ -89,18 +125,45 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     if (address.isEmpty) {
       if (mounted) {
         setState(() {
-          _mapCenter = const LatLng(40.7128, -74.0060); // NYC fallback
+          _mapCenter = const LatLng(40.7128, -74.0060);
           _isMapLoading = false;
         });
       }
       return;
     }
 
-    LatLng? resolved;
+    // 2. In-memory cache check
+    if (_geocodeCache.containsKey(address)) {
+      if (mounted) {
+        setState(() {
+          _mapCenter = _geocodeCache[address]!;
+          _isMapLoading = false;
+        });
+      }
+      return;
+    }
 
-    // --- Try Nominatim ---
+    // 3. Quick address/city match for instant 0ms map render
+    final quickMatch = _quickMatchAddress(address);
+    final initialCenter = quickMatch ?? const LatLng(40.7128, -74.0060);
+
+    if (mounted) {
+      setState(() {
+        _mapCenter = initialCenter;
+        _isMapLoading = false;
+      });
+    }
+
+    // 4. Background refinement (asynchronous, non-blocking)
+    _fetchCoordinatesInBackground(address);
+  }
+
+  Future<void> _fetchCoordinatesInBackground(String address) async {
+    LatLng? resolved;
+    final encoded = Uri.encodeComponent(address);
+
+    // Try Nominatim (3s fast timeout)
     try {
-      final encoded = Uri.encodeComponent(address);
       final url = Uri.parse(
         'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=$encoded',
       );
@@ -110,7 +173,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           'User-Agent': 'reale_state_app/1.0',
           'Accept': 'application/json',
         },
-      ).timeout(const Duration(seconds: 15));
+      ).timeout(const Duration(seconds: 3));
 
       if (response.statusCode == 200 && response.body.isNotEmpty) {
         final results = jsonDecode(response.body) as List<dynamic>;
@@ -123,42 +186,45 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
         }
       }
     } catch (e) {
-      debugPrint('Nominatim geocode error: $e');
+      debugPrint('Nominatim geocode background error: $e');
     }
 
-    // --- Fallback: Photon (OpenStreetMap-based, no API key) ---
+    // Fallback: Photon (3s fast timeout)
     if (resolved == null) {
       try {
-        final encoded = Uri.encodeComponent(address);
         final url = Uri.parse(
           'https://photon.komoot.io/api/?q=$encoded&limit=1',
         );
         final response = await http.get(
           url,
           headers: {'Accept': 'application/json'},
-        ).timeout(const Duration(seconds: 15));
+        ).timeout(const Duration(seconds: 3));
 
         if (response.statusCode == 200 && response.body.isNotEmpty) {
           final data = jsonDecode(response.body);
           final features = data['features'] as List<dynamic>?;
           if (features != null && features.isNotEmpty) {
             final coords = features[0]['geometry']['coordinates'] as List<dynamic>;
-            // GeoJSON coordinates are [lon, lat]
             final lng = (coords[0] as num).toDouble();
             final lat = (coords[1] as num).toDouble();
             resolved = LatLng(lat, lng);
           }
         }
       } catch (e) {
-        debugPrint('Photon geocode error: $e');
+        debugPrint('Photon geocode background error: $e');
       }
     }
 
-    if (mounted) {
-      setState(() {
-        _mapCenter = resolved ?? const LatLng(40.7128, -74.0060);
-        _isMapLoading = false;
-      });
+    if (resolved != null) {
+      _geocodeCache[address] = resolved;
+      if (mounted) {
+        setState(() {
+          _mapCenter = resolved;
+        });
+        try {
+          _mapController.move(resolved, 15.0);
+        } catch (_) {}
+      }
     }
   }
 
@@ -333,20 +399,23 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Top Rounded Image
-                          ClipRRect(
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(24),
-                              topRight: Radius.circular(24),
-                            ),
-                            child: Image.network(
-                              prop.imageUrl,
-                              height: 180,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Container(
+                          Hero(
+                            tag: 'prop_img_${prop.id}',
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(24),
+                                topRight: Radius.circular(24),
+                              ),
+                              child: Image.network(
+                                prop.imageUrl,
                                 height: 180,
-                                color: Colors.grey.shade300,
-                                child: const Icon(Icons.apartment, size: 60, color: Colors.grey),
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => Container(
+                                  height: 180,
+                                  color: Colors.grey.shade300,
+                                  child: const Icon(Icons.apartment, size: 60, color: Colors.grey),
+                                ),
                               ),
                             ),
                           ),
@@ -643,6 +712,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                 child: CircularProgressIndicator(),
                               )
                             : FlutterMap(
+                                mapController: _mapController,
                                 options: MapOptions(
                                   initialCenter: _mapCenter ??
                                       const LatLng(40.7128, -74.0060),
@@ -654,8 +724,14 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                 children: [
                                   TileLayer(
                                     urlTemplate:
-                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                    userAgentPackageName: 'com.example.reale_state',
+                                        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    subdomains: const ['a', 'b', 'c'],
+                                    userAgentPackageName:
+                                        'com.example.reale_state',
+                                    tileDisplay: const TileDisplay.fadeIn(
+                                      duration: Duration(milliseconds: 150),
+                                    ),
+                                    keepBuffer: 3,
                                   ),
                                   MarkerLayer(
                                     markers: [
@@ -683,60 +759,156 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
               ),
             ),
 
-            // Bottom Save Action Button
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: Consumer<PropertyProvider>(
-                  builder: (context, propertyProvider, _) {
-                    final isSaved = propertyProvider.isSaved(prop.id);
-                    return ElevatedButton(
-                      onPressed: () async {
-                        final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
-                        if (uid.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Please log in to save properties.')),
-                          );
-                          return;
-                        }
-                        final nowSaved = await propertyProvider.toggleSaved(prop.id, uid);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(nowSaved ? 'Property saved to your list.' : 'Property removed from saved list.'),
-                              duration: const Duration(seconds: 2),
+            // Bottom Action Buttons (Book Tour + Save)
+            Consumer<AuthProvider>(
+              builder: (context, authProvider, _) {
+                final isOwner = authProvider.user?.isOwner ?? false;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                  child: Row(
+                    children: [
+                      if (!isOwner) ...[
+                        Expanded(
+                          flex: 3,
+                          child: SizedBox(
+                            height: 52,
+                            child: ElevatedButton.icon(
+                              onPressed: () => _onBookTour(prop),
+                              icon: const Icon(Icons.calendar_month_rounded, size: 20, color: Colors.white),
+                              label: Text(
+                                AppLocalizations.of(context).translate('book_tour'),
+                                style: GoogleFonts.poppins(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                elevation: 0,
+                              ),
                             ),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isSaved ? Colors.white : AppColors.primary,
-                        foregroundColor: isSaved ? AppColors.primary : Colors.white,
-                        side: isSaved ? const BorderSide(color: AppColors.primary) : BorderSide.none,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        isSaved ? 'Saved' : 'Save Property',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: isSaved ? AppColors.primary : Colors.white,
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        flex: isOwner ? 1 : 2,
+                        child: SizedBox(
+                          height: 52,
+                          child: Consumer<PropertyProvider>(
+                            builder: (context, propertyProvider, _) {
+                              final isSaved = propertyProvider.isSaved(prop.id);
+                              return ElevatedButton(
+                                onPressed: () async {
+                                  final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
+                                  if (uid.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Please log in to save properties.')),
+                                    );
+                                    return;
+                                  }
+                                  final nowSaved = await propertyProvider.toggleSaved(prop.id, uid);
+                                  if (context.mounted) {
+                                    if (nowSaved) {
+                                      final loc = AppLocalizations.of(context);
+                                      NotificationService().showNotification(
+                                        title: loc.translate('saved_notification_title'),
+                                        body: loc.translate('saved_notification_body'),
+                                        payload: 'home',
+                                      );
+                                    }
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(nowSaved ? 'Property saved to your list.' : 'Property removed from saved list.'),
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
+                                  }
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isSaved ? AppColors.primaryLight : AppColors.surface,
+                                  foregroundColor: AppColors.primary,
+                                  side: const BorderSide(color: AppColors.primary),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: Icon(
+                                  isSaved ? Icons.bookmark : Icons.bookmark_border,
+                                  color: AppColors.primary,
+                                  size: 22,
+                                ),
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
+                    ],
+                  ),
+                );
+              },
             ),
           ],
         ),
       ),
     );
+  }
+
+  void _onBookTour(PropertyModel prop) {
+    showDatePicker(
+      context: context,
+      initialDate: DateTime.now().add(const Duration(days: 1)),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 30)),
+    ).then((selectedDate) async {
+      if (selectedDate != null && mounted) {
+        final loc = AppLocalizations.of(context);
+        
+        // 1. Notify client locally
+        NotificationService().showNotification(
+          title: loc.translate('tour_booked_title'),
+          body: loc.translate('tour_booked_body'),
+          payload: 'home',
+        );
+
+        // Capture user before async gap
+        final currentAuthUser = Provider.of<AuthProvider>(context, listen: false).user;
+
+        // 2. Notify property owner in database
+        final dbService = DatabaseService();
+        await dbService.sendOwnerNotification(
+          ownerId: prop.ownerId,
+          title: loc.translate('tour_booked_title'),
+          body: 'A client has booked a tour for your property "${prop.title}" on ${selectedDate.toLocal().toString().split(' ')[0]}.',
+          propertyId: prop.id,
+        );
+
+        // If current user is also logged in as owner on this device, show a notification to them
+        if (currentAuthUser != null && currentAuthUser.uid == prop.ownerId) {
+          NotificationService().showNotification(
+            title: loc.translate('tour_booked_title'),
+            body: 'New tour booking received for "${prop.title}".',
+            payload: 'dashboard',
+          );
+        }
+
+        AdService().showInterstitialAd();
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(loc.translate('tour_booked_body')),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    });
   }
 
   Widget _specItem(IconData icon, String text) {

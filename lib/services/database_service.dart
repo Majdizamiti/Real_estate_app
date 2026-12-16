@@ -252,6 +252,8 @@ class DatabaseService {
         imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80',
         isFeatured: true,
         ownerId: 'owner_1',
+        latitude: 40.7128,
+        longitude: -74.0060,
       ),
       PropertyModel(
         id: 'prop_2',
@@ -266,6 +268,8 @@ class DatabaseService {
         imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
         isFeatured: false,
         ownerId: 'owner_1',
+        latitude: 40.7130,
+        longitude: -74.0055,
       ),
       PropertyModel(
         id: 'prop_3',
@@ -280,6 +284,8 @@ class DatabaseService {
         imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80',
         isFeatured: true,
         ownerId: 'owner_2',
+        latitude: 40.7140,
+        longitude: -74.0040,
       ),
       PropertyModel(
         id: 'prop_4',
@@ -294,6 +300,8 @@ class DatabaseService {
         imageUrl: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80',
         isFeatured: true,
         ownerId: 'owner_2',
+        latitude: 34.0522,
+        longitude: -118.2437,
       ),
       PropertyModel(
         id: 'prop_5',
@@ -308,6 +316,8 @@ class DatabaseService {
         imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
         isFeatured: false,
         ownerId: 'owner_3',
+        latitude: 40.7527,
+        longitude: -73.9822,
       ),
       PropertyModel(
         id: 'prop_6',
@@ -322,6 +332,8 @@ class DatabaseService {
         imageUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80',
         isFeatured: false,
         ownerId: 'owner_3',
+        latitude: 30.2672,
+        longitude: -97.7431,
       ),
     ];
   }
@@ -604,5 +616,31 @@ class DatabaseService {
       }
       return message;
     }
+  }
+
+  // Send notification to property owner when a tour is booked
+  Future<void> sendOwnerNotification({
+    required String ownerId,
+    required String title,
+    required String body,
+    required String propertyId,
+  }) async {
+    try {
+      final notifRef = _dbRef.child('notifications').child(ownerId).push();
+      await notifRef.set({
+        'title': title,
+        'body': body,
+        'propertyId': propertyId,
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+        'read': false,
+        'screen': 'owner_dashboard',
+      });
+    } catch (_) {}
+  }
+
+  Future<void> saveUserFcmToken(String uid, String token) async {
+    try {
+      await _dbRef.child('users').child(uid).update({'fcmToken': token});
+    } catch (_) {}
   }
 }

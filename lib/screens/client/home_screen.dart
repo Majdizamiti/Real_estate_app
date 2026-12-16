@@ -6,6 +6,9 @@ import '../../providers/property_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
+import '../../utils/app_localizations.dart';
+import '../../widgets/app_drawer.dart';
+import '../../widgets/banner_ad_widget.dart';
 import 'widgets/filter_sheet.dart';
 import 'widgets/property_card.dart';
 
@@ -59,11 +62,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
     final propertyProvider = Provider.of<PropertyProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final loc = AppLocalizations.of(context);
 
     final userName = authProvider.user?.username ?? 'James Butler';
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: _currentNavIndex == 1
             ? _buildSavedList(propertyProvider)
@@ -72,27 +77,53 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Row (Hello! James Butler + Theme Toggle + User Avatar)
+              // Header Row (Drawer Menu + Hello! User + Theme Toggle + User Avatar)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
                     children: [
-                      Text(
-                        'Hello!',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: AppColors.textMuted,
+                      Builder(
+                        builder: (ctx) => GestureDetector(
+                          onTap: () => Scaffold.of(ctx).openDrawer(),
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.cardShadow,
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(Icons.menu_rounded, color: AppColors.primary, size: 22),
+                          ),
                         ),
                       ),
-                      Text(
-                        userName,
-                        style: GoogleFonts.poppins(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            loc.translate('welcome_back'),
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          Text(
+                            userName,
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -312,6 +343,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         return PropertyCard(property: p, isHorizontal: false);
                       }).toList(),
                     ),
+              const SizedBox(height: 16),
+              const BannerAdWidget(),
             ],
           ),
         ),

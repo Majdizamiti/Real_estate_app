@@ -41,6 +41,9 @@ class UserModel {
   final double? minBudget;
   final double? maxBudget;
   final String? preferredLocation;
+  final String? fcmToken;
+
+  bool get isOwner => role == UserRole.propertyOwner;
 
   UserModel({
     required this.uid,
@@ -51,6 +54,7 @@ class UserModel {
     this.minBudget,
     this.maxBudget,
     this.preferredLocation,
+    this.fcmToken,
   });
 
   Map<String, dynamic> toMap() {
@@ -63,6 +67,7 @@ class UserModel {
       'minBudget': minBudget,
       'maxBudget': maxBudget,
       'preferredLocation': preferredLocation,
+      'fcmToken': fcmToken,
     };
   }
 
@@ -76,6 +81,7 @@ class UserModel {
       minBudget: (map['minBudget'] as num?)?.toDouble(),
       maxBudget: (map['maxBudget'] as num?)?.toDouble(),
       preferredLocation: map['preferredLocation'],
+      fcmToken: map['fcmToken'],
     );
   }
 
@@ -86,6 +92,7 @@ class UserModel {
     double? minBudget,
     double? maxBudget,
     String? preferredLocation,
+    String? fcmToken,
   }) {
     return UserModel(
       uid: uid,
@@ -96,6 +103,7 @@ class UserModel {
       minBudget: minBudget ?? this.minBudget,
       maxBudget: maxBudget ?? this.maxBudget,
       preferredLocation: preferredLocation ?? this.preferredLocation,
+      fcmToken: fcmToken ?? this.fcmToken,
     );
   }
 }

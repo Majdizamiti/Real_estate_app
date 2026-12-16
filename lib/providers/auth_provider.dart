@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/database_service.dart';
+import '../services/notification_service.dart';
 
 class AuthProvider with ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -50,6 +51,10 @@ class AuthProvider with ChangeNotifier {
         password: password,
         selectedRole: role,
       );
+      if (_user != null) {
+        NotificationService().startListeningToNotifications(_user!.uid);
+        NotificationService().saveTokenForUser(_user!.uid);
+      }
       _isLoading = false;
       notifyListeners();
       return true;
@@ -78,6 +83,10 @@ class AuthProvider with ChangeNotifier {
         username: username,
         role: role,
       );
+      if (_user != null) {
+        NotificationService().startListeningToNotifications(_user!.uid);
+        NotificationService().saveTokenForUser(_user!.uid);
+      }
       _isLoading = false;
       notifyListeners();
       return true;
@@ -98,6 +107,8 @@ class AuthProvider with ChangeNotifier {
       UserModel? res = await _authService.signInWithGoogle(role: role);
       if (res != null) {
         _user = res;
+        NotificationService().startListeningToNotifications(_user!.uid);
+        NotificationService().saveTokenForUser(_user!.uid);
         _isLoading = false;
         notifyListeners();
         return true;
@@ -224,8 +235,11 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<void> logout() async {
+    NotificationService().stopListeningToNotifications();
     await _authService.signOut();
     _user = null;
     notifyListeners();
   }
+
+  Future<void> signOut() => logout();
 }

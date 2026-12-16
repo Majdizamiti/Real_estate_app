@@ -91,12 +91,39 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
         ? _imageUrlController.text.trim()
         : 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
 
+    final String addressText = _addressController.text.trim();
+    double? lat = editing?.latitude;
+    double? lng = editing?.longitude;
+
+    if (lat == null || lng == null) {
+      final lower = addressText.toLowerCase();
+      if (lower.contains('los angeles') || lower.contains('la')) {
+        lat = 34.0522;
+        lng = -118.2437;
+      } else if (lower.contains('austin')) {
+        lat = 30.2672;
+        lng = -97.7431;
+      } else if (lower.contains('miami')) {
+        lat = 25.7617;
+        lng = -80.1918;
+      } else if (lower.contains('chicago')) {
+        lat = 41.8781;
+        lng = -87.6298;
+      } else if (lower.contains('san francisco')) {
+        lat = 37.7749;
+        lng = -122.4194;
+      } else {
+        lat = 40.7128;
+        lng = -74.0060;
+      }
+    }
+
     final property = PropertyModel(
       id: editing?.id ?? 'doc_${DateTime.now().millisecondsSinceEpoch}',
       title: _titleController.text.trim(),
       type: _selectedType,
       price: double.tryParse(_priceController.text.trim()) ?? 0.0,
-      address: _addressController.text.trim(),
+      address: addressText,
       bedrooms: int.tryParse(_bedroomsController.text.trim()) ?? 0,
       bathrooms: int.tryParse(_bathroomsController.text.trim()) ?? 0,
       kitchens: int.tryParse(_kitchensController.text.trim()) ?? 0,
@@ -104,6 +131,8 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
       imageUrl: imgUrl,
       isFeatured: _isFeatured,
       ownerId: ownerId,
+      latitude: lat,
+      longitude: lng,
     );
 
     final success = editing != null

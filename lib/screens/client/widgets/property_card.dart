@@ -46,20 +46,23 @@ class PropertyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(24),
-              topRight: Radius.circular(24),
-            ),
-            child: Image.network(
-              property.imageUrl,
-              height: 150,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
+          Hero(
+            tag: 'prop_img_${property.id}',
+            child: ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
+              ),
+              child: Image.network(
+                property.imageUrl,
                 height: 150,
-                color: Colors.grey.shade300,
-                child: const Icon(Icons.apartment, size: 50, color: Colors.grey),
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  height: 150,
+                  color: Colors.grey.shade300,
+                  child: const Icon(Icons.apartment, size: 50, color: Colors.grey),
+                ),
               ),
             ),
           ),
@@ -152,18 +155,21 @@ class PropertyCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.network(
-              property.imageUrl,
-              width: 90,
-              height: 90,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
+          Hero(
+            tag: 'prop_img_v_${property.id}',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                property.imageUrl,
                 width: 90,
                 height: 90,
-                color: Colors.grey.shade300,
-                child: const Icon(Icons.apartment, size: 30, color: Colors.grey),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  width: 90,
+                  height: 90,
+                  color: Colors.grey.shade300,
+                  child: const Icon(Icons.apartment, size: 30, color: Colors.grey),
+                ),
               ),
             ),
           ),
