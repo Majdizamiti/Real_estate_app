@@ -22,6 +22,7 @@ import 'screens/onboarding_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/client/home_screen.dart';
+import 'screens/client/all_properties_screen.dart';
 import 'screens/client/property_details_screen.dart';
 import 'screens/client/news_screen.dart';
 import 'screens/owner/owner_dashboard.dart';
@@ -117,6 +118,7 @@ class PropertioApp extends StatelessWidget {
               AppRoutes.login: (context) => const LoginScreen(),
               AppRoutes.register: (context) => const RegisterScreen(),
               AppRoutes.clientHome: (context) => const HomeScreen(),
+              AppRoutes.allProperties: (context) => const AllPropertiesScreen(),
               AppRoutes.propertyDetails: (context) => const PropertyDetailsScreen(),
               AppRoutes.ownerDashboard: (context) => const OwnerDashboard(),
               AppRoutes.addProperty: (context) => const AddPropertyScreen(),

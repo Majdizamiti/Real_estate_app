@@ -161,6 +161,17 @@ class AuthService {
     }
   }
 
+  // Send a password-reset email (Firebase Auth)
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_handleAuthException(e));
+    } catch (e) {
+      throw Exception('Failed to send password reset email: ${e.toString()}');
+    }
+  }
+
   // Sign Out
   Future<void> signOut() async {
     try {

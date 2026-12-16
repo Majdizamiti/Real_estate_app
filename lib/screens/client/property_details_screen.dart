@@ -33,8 +33,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
   final MapController _mapController = MapController();
   static final Map<String, LatLng> _geocodeCache = {};
 
-  String _selectedMapCategory = 'Location Map';
-
   bool _isAmenitiesExpanded = false;
   bool _isInteriorExpanded = false;
   bool _isConstructionExpanded = false;
@@ -660,36 +658,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-
-                    // Filter Pills (Location Map | Hospital | School)
-                    Row(
-                      children: ['Location Map', 'Hospital', 'School'].map((cat) {
-                        final isSelected = _selectedMapCategory == cat;
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedMapCategory = cat),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 12),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFFED5555) : AppColors.surface,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected ? const Color(0xFFED5555) : AppColors.inputBorder,
-                              ),
-                            ),
-                            child: Text(
-                              cat,
-                              style: GoogleFonts.poppins(
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                color: isSelected ? Colors.white : AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
 
                     // Location Map Widget (interactive, OpenStreetMap)
                     Container(

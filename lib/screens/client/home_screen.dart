@@ -285,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.allProperties),
                     child: Text(
                       'See All >',
                       style: GoogleFonts.poppins(
@@ -372,9 +372,9 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             _navIcon(Icons.home_outlined, Icons.home, 0),
             _navIcon(Icons.bookmark_outline, Icons.bookmark, 1),
-            // Floating Center action button
+            // Floating Center action button: browse the full catalogue
             GestureDetector(
-              onTap: () => setState(() => _currentNavIndex = 2),
+              onTap: () => Navigator.pushNamed(context, AppRoutes.allProperties),
               child: Container(
                 width: 48,
                 height: 48,
