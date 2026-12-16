@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/database_service.dart';
@@ -13,6 +14,10 @@ class AuthProvider with ChangeNotifier {
   UserRole _selectedLoginRole = UserRole.client;
   bool _isLoading = false;
   String? _errorMessage;
+
+  AuthProvider() {
+    _loadPushNotificationPreference();
+  }
 
   UserModel? get user => _user;
   UserRole get selectedRegisterRole => _selectedRegisterRole;
@@ -144,41 +149,35 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool _dataSaverEnabled = false;
-  bool _reduceImageQuality = true;
+  // The only notification preference: persisted locally and enforced by
+  // NotificationService.showNotification. (Data-saver, activity-alert, and
+  // email toggles were removed — no image pipeline, matching engine, or
+  // email backend exists to honor them yet.)
   bool _pushNotifications = true;
-  bool _emailNotifications = false;
-  bool _activityAlerts = true;
 
-  bool get dataSaverEnabled => _dataSaverEnabled;
-  bool get reduceImageQuality => _reduceImageQuality;
   bool get pushNotifications => _pushNotifications;
-  bool get emailNotifications => _emailNotifications;
-  bool get activityAlerts => _activityAlerts;
 
-  void setDataSaverEnabled(bool value) {
-    _dataSaverEnabled = value;
-    notifyListeners();
-  }
-
-  void setReduceImageQuality(bool value) {
-    _reduceImageQuality = value;
-    notifyListeners();
+  Future<void> _loadPushNotificationPreference() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _pushNotifications =
+          prefs.getBool(NotificationService.pushNotificationsKey) ?? true;
+      notifyListeners();
+    } catch (_) {}
   }
 
   void setPushNotifications(bool value) {
+    if (_pushNotifications == value) return;
     _pushNotifications = value;
     notifyListeners();
+    _savePushNotificationPreference(value);
   }
 
-  void setEmailNotifications(bool value) {
-    _emailNotifications = value;
-    notifyListeners();
-  }
-
-  void setActivityAlerts(bool value) {
-    _activityAlerts = value;
-    notifyListeners();
+  Future<void> _savePushNotificationPreference(bool value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(NotificationService.pushNotificationsKey, value);
+    } catch (_) {}
   }
 
   Future<bool> updateUsername(String newUsername) async {

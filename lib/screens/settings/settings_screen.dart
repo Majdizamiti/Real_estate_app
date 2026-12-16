@@ -583,101 +583,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _openDataSaverSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Consumer<AuthProvider>(
-            builder: (context, auth, _) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.inputBorder,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    'Data Saver',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Manage bandwidth usage when browsing property listings.',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    activeThumbColor: AppColors.primary,
-                    title: Text(
-                      'Enable Data Saver Mode',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Limit background property media preloading',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    value: auth.dataSaverEnabled,
-                    onChanged: auth.setDataSaverEnabled,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    activeThumbColor: AppColors.primary,
-                    title: Text(
-                      'Compress Property Photos',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Load standard-resolution images on slower networks',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    value: auth.reduceImageQuality,
-                    onChanged: auth.setReduceImageQuality,
-                  ),
-                ],
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-
   void _openNotificationSheet() {
     showModalBottomSheet(
       context: context,
@@ -690,7 +595,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
           child: Consumer<AuthProvider>(
             builder: (context, auth, _) {
-              final isOwner = auth.user?.role == UserRole.propertyOwner;
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -716,9 +620,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    isOwner
-                        ? 'Choose how you receive property inquiries and listing alerts.'
-                        : 'Choose how you receive matching property and price alerts.',
+                    'Choose how you receive alerts on this device.',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -745,50 +647,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     value: auth.pushNotifications,
                     onChanged: auth.setPushNotifications,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    activeThumbColor: AppColors.primary,
-                    title: Text(
-                      isOwner ? 'New Buyer Inquiries' : 'Matching Properties',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      isOwner
-                          ? 'Notify when clients inquire about your listings'
-                          : 'Notify when new properties match your budget',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    value: auth.activityAlerts,
-                    onChanged: auth.setActivityAlerts,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    activeThumbColor: AppColors.primary,
-                    title: Text(
-                      'Email Updates',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Weekly summaries and account activity',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    value: auth.emailNotifications,
-                    onChanged: auth.setEmailNotifications,
                   ),
                 ],
               );
@@ -944,32 +802,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               _settingsItem(
                 index: 3,
-                title: 'Data Saver',
-                icon: Icons.description_rounded,
-                iconColor: const Color(0xFF66BB6A),
-                iconBackground: const Color(0xFFE8F5E9),
-                onTap: () {
-                  setState(() => _activeIndex = 3);
-                  _openDataSaverSheet();
-                },
-              ),
-              const SizedBox(height: 10),
-
-              _settingsItem(
-                index: 4,
                 title: 'Notification',
                 icon: Icons.notifications_rounded,
                 iconColor: const Color(0xFF5E5CE6),
                 iconBackground: const Color(0xFFEAE8FE),
                 onTap: () {
-                  setState(() => _activeIndex = 4);
+                  setState(() => _activeIndex = 3);
                   _openNotificationSheet();
                 },
               ),
               const SizedBox(height: 10),
 
               _settingsItem(
-                index: 5,
+                index: 4,
                 title: 'Dark Mode',
                 icon: themeProvider.isDarkMode
                     ? Icons.dark_mode_rounded
@@ -981,26 +826,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: themeProvider.isDarkMode,
                   activeThumbColor: AppColors.primary,
                   onChanged: (val) {
-                    setState(() => _activeIndex = 5);
+                    setState(() => _activeIndex = 4);
                     themeProvider.setDarkMode(val);
                   },
                 ),
                 onTap: () {
-                  setState(() => _activeIndex = 5);
+                  setState(() => _activeIndex = 4);
                   themeProvider.toggleTheme();
                 },
               ),
               const SizedBox(height: 36),
 
               _settingsItem(
-                index: 6,
+                index: 5,
                 title: 'Log Out',
                 icon: Icons.logout_rounded,
                 iconColor: const Color(0xFF22B8CF),
                 iconBackground: const Color(0xFFDDF6FC),
                 showTrailingChevron: false,
                 onTap: () {
-                  setState(() => _activeIndex = 6);
+                  setState(() => _activeIndex = 5);
                   _confirmLogout();
                 },
               ),

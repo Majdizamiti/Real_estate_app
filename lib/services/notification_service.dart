@@ -3,6 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_routes.dart';
 import 'database_service.dart';
 
@@ -16,6 +17,11 @@ class NotificationService with WidgetsBindingObserver {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
+
+  // Persisted Settings > Notification > Push Notifications switch.
+  // Owned here so AuthProvider (which already imports this service)
+  // and the display guard below share a single key definition.
+  static const String pushNotificationsKey = 'push_notifications_enabled';
 
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localPlugin =
@@ -94,6 +100,16 @@ class NotificationService with WidgetsBindingObserver {
     required String body,
     String? payload,
   }) async {
+    // Respect Settings > Notification > Push Notifications. Every display
+    // path (foreground FCM, RTDB notification listener, local alerts)
+    // funnels through here, so this single guard enforces the toggle.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!(prefs.getBool(pushNotificationsKey) ?? true)) return;
+    } catch (_) {
+      // Preference unavailable: fall through and show the notification.
+    }
+
     const androidDetails = AndroidNotificationDetails(
       'propertio_channel',
       'Propertio Notifications',
