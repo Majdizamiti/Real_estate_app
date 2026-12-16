@@ -52,7 +52,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   width: 180,
                   height: 180,
                   child: Lottie.network(
-                    'https://lottie.host/c2c8c53d-db0b-4035-a871-87b9d21d1d98/teu6MLUwYe.lottie',
+                    'https://lottie.host/c2c8c53d-db0b-4035-a871-87b9d21d1d98/teu6MLUwYe.json',
                     fit: BoxFit.contain,
                   ),
                 ),
