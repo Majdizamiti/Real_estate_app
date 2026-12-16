@@ -8,6 +8,7 @@ import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
+import '../../utils/formatters.dart';
 import '../chat/call_screen.dart';
 import '../chat/chat_screen.dart';
 
@@ -261,7 +262,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}',
+                            formatDate(sheetContext, selectedDate),
                             style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
@@ -317,8 +318,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                           otherUser: widget.owner,
                           property: widget.initialProperty,
                         );
-                        final dateStr =
-                            '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+                        final dateStr = formatDate(sheetContext, selectedDate);
                         final propLabel = widget.initialProperty != null
                             ? ' for ${widget.initialProperty!.title}'
                             : '';
@@ -673,7 +673,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '${property.price.round()} TND',
+                        formatPrice(context, property.price),
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -708,7 +708,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   Row(
                     children: [
                       Text(
-                        '${property.sqft.round()} sqft',
+                        '${formatInteger(context, property.sqft)} sqft',
                         style: GoogleFonts.poppins(
                           fontSize: 10,
                           color: const Color(0xFFF0625D),

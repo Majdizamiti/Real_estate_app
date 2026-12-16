@@ -7,6 +7,7 @@ import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/formatters.dart';
 import 'call_screen.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -90,20 +91,27 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  String _formatTime(int timestamp) {
-    final dt = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final min = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$min $period';
-  }
-
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final chatProvider = Provider.of<ChatProvider>(context);
     final currentUid = authProvider.user?.uid ?? '';
     final messages = chatProvider.messagesFor(widget.chatId);
+
+    // Interleave messages with real calendar-day headers
+    // (Today / Yesterday / full date) instead of one fixed label.
+    final groupedItems = <Object>[];
+    String? lastDayKey;
+    for (final message in messages) {
+      final at = DateTime.fromMillisecondsSinceEpoch(message.timestamp);
+      final dayKey = '${at.year}-${at.month}-${at.day}';
+      if (dayKey != lastDayKey) {
+        groupedItems.add(chatDayHeader(context, message.timestamp));
+        lastDayKey = dayKey;
+      }
+      groupedItems.add(message);
+    }
+
     final peerPhoto = widget.peerUser.photoUrl ??
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80';
 
@@ -235,14 +243,15 @@ class _ChatScreenState extends State<ChatScreen> {
                         horizontal: 18,
                         vertical: 16,
                       ),
-                      itemCount: messages.length + 1,
+                      itemCount: groupedItems.length,
                       itemBuilder: (context, index) {
-                        if (index == 0) {
+                        final item = groupedItems[index];
+                        if (item is String) {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: Center(
                               child: Text(
-                                'Today',
+                                item,
                                 style: GoogleFonts.poppins(
                                   fontSize: 11,
                                   color: AppColors.textMuted,
@@ -251,7 +260,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ),
                           );
                         }
-                        final msg = messages[index - 1];
+                        final msg = item as ChatMessage;
                         final isMe = msg.senderId == currentUid;
                         return _buildMessageItem(msg, isMe, peerPhoto);
                       },
@@ -438,7 +447,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _formatTime(msg.timestamp),
+                  formatTimeOfDay(context, msg.timestamp),
                   style: GoogleFonts.poppins(
                     fontSize: 10,
                     color: AppColors.textMuted,

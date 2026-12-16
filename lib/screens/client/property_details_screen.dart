@@ -15,6 +15,7 @@ import '../../services/notification_service.dart';
 import '../../services/ad_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_localizations.dart';
+import '../../utils/formatters.dart';
 import '../chat/call_screen.dart';
 import '../chat/chat_screen.dart';
 import 'owner_profile_screen.dart';
@@ -436,7 +437,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '${prop.price.round()} TND',
+                                      formatPrice(context, prop.price),
                                       style: GoogleFonts.poppins(
                                         fontSize: 20,
                                         fontWeight: FontWeight.bold,
@@ -460,7 +461,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '(${prop.sqft.round()}sqft)',
+                                      '(${formatInteger(context, prop.sqft)}sqft)',
                                       style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         color: AppColors.textMuted,
@@ -846,7 +847,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
         await dbService.sendOwnerNotification(
           ownerId: prop.ownerId,
           title: loc.translate('tour_booked_title'),
-          body: 'A client has booked a tour for your property "${prop.title}" on ${selectedDate.toLocal().toString().split(' ')[0]}.',
+          body: 'A client has booked a tour for your property "${prop.title}" on ${formatDate(context, selectedDate)}.',
           propertyId: prop.id,
         );
 

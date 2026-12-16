@@ -8,6 +8,7 @@ import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/formatters.dart';
 import 'chat_screen.dart';
 
 class MessagesScreen extends StatefulWidget {
@@ -37,15 +38,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  String _formatTime(int timestamp) {
-    if (timestamp == 0) return '';
-    final dt = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final min = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$min $period';
   }
 
   Future<void> _openStartChatSheet() async {
@@ -411,7 +403,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          _formatTime(thread.lastTimestamp),
+                          formatSmartTimestamp(context, thread.lastTimestamp),
                           style: GoogleFonts.poppins(
                             fontSize: 10,
                             color: const Color(0xFF10B981),

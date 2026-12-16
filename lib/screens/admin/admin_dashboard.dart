@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
+import '../../utils/formatters.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -68,7 +69,7 @@ class AdminDashboard extends StatelessWidget {
                 _metricTile('Properties', '${properties.length}', Icons.apartment, Colors.green),
                 _metricTile('Listing Owners', '$listingOwnerCount', Icons.people, Colors.indigo),
                 _metricTile('Featured', '${propertyProvider.featuredProperties.length}', Icons.star_rounded, Colors.amber),
-                _metricTile('Avg. Price', '${averagePrice.round()} TND', Icons.attach_money, Colors.redAccent),
+                _metricTile('Avg. Price', formatPrice(context, averagePrice), Icons.attach_money, Colors.redAccent),
               ],
             ),
             const SizedBox(height: 28),
@@ -110,7 +111,7 @@ class AdminDashboard extends StatelessWidget {
                       style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     subtitle: Text(
-                      '${prop.type} • ${prop.price.round()} TND • ${prop.address}',
+                      '${prop.type} • ${formatPrice(context, prop.price)} • ${prop.address}',
                       style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted),
                     ),
                     trailing: Container(
