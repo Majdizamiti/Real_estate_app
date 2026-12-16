@@ -12,13 +12,13 @@ import '../../providers/chat_provider.dart';
 import '../../providers/property_provider.dart';
 import '../../services/database_service.dart';
 import '../../services/notification_service.dart';
-import '../../services/ad_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_localizations.dart';
 import '../../utils/formatters.dart';
 import '../chat/call_screen.dart';
 import '../chat/chat_screen.dart';
 import 'owner_profile_screen.dart';
+import 'widgets/book_tour_sheet.dart';
 
 class PropertyDetailsScreen extends StatefulWidget {
   final PropertyModel? property;
@@ -822,56 +822,22 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     );
   }
 
-  void _onBookTour(PropertyModel prop) {
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now().add(const Duration(days: 1)),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
-    ).then((selectedDate) async {
-      if (selectedDate != null && mounted) {
-        final loc = AppLocalizations.of(context);
-        
-        // 1. Notify client locally
-        NotificationService().showNotification(
-          title: loc.translate('tour_booked_title'),
-          body: loc.translate('tour_booked_body'),
-          payload: 'home',
-        );
-
-        // Capture user before async gap
-        final currentAuthUser = Provider.of<AuthProvider>(context, listen: false).user;
-
-        // 2. Notify property owner in database
-        final dbService = DatabaseService();
-        await dbService.sendOwnerNotification(
-          ownerId: prop.ownerId,
-          title: loc.translate('tour_booked_title'),
-          body: 'A client has booked a tour for your property "${prop.title}" on ${formatDate(context, selectedDate)}.',
-          propertyId: prop.id,
-        );
-
-        // If current user is also logged in as owner on this device, show a notification to them
-        if (currentAuthUser != null && currentAuthUser.uid == prop.ownerId) {
-          NotificationService().showNotification(
-            title: loc.translate('tour_booked_title'),
-            body: 'New tour booking received for "${prop.title}".',
-            payload: 'dashboard',
-          );
-        }
-
-        AdService().showInterstitialAd();
-        
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(loc.translate('tour_booked_body')),
-              backgroundColor: Colors.green,
-            ),
-          );
-        }
-      }
-    });
+  Future<void> _onBookTour(PropertyModel prop) async {
+    final owner = await _getOwner(prop.ownerId);
+    if (!mounted) return;
+    final booking = await showBookTourSheet(
+      context,
+      property: prop,
+      owner: owner,
+    );
+    if (booking != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tour requested — the owner will confirm shortly.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
   }
 
   Widget _specItem(IconData icon, String text) {

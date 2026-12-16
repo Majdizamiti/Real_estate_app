@@ -3,9 +3,11 @@ import 'package:firebase_database/firebase_database.dart';
 import '../models/user_model.dart';
 import '../models/property_model.dart';
 import '../models/chat_model.dart';
+import '../models/booking_model.dart';
 
 class DatabaseService {
   static final Map<String, List<ChatMessage>> _localMessages = {};
+  static final List<BookingModel> _localBookings = [];
   static final Map<String, Map<String, ChatThread>> _localUserChats = {};
   static final Map<String, UserModel> _mockOwners = {
     'owner_1': UserModel(
@@ -684,6 +686,31 @@ class DatabaseService {
     }
   }
 
+  // Write an in-app notification record for [recipientId]; surfaced to the
+  // recipient by NotificationService's RTDB listener / unread check.
+  Future<void> sendBookingNotification({
+    required String recipientId,
+    required String title,
+    required String body,
+    String? propertyId,
+    String? bookingId,
+    String screen = 'owner_dashboard',
+  }) async {
+    if (recipientId.isEmpty) return;
+    try {
+      final notifRef = _dbRef.child('notifications').child(recipientId).push();
+      await notifRef.set({
+        'title': title,
+        'body': body,
+        if (propertyId != null) 'propertyId': propertyId,
+        if (bookingId != null) 'bookingId': bookingId,
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+        'read': false,
+        'screen': screen,
+      });
+    } catch (_) {}
+  }
+
   // Send notification to property owner when a tour is booked
   Future<void> sendOwnerNotification({
     required String ownerId,
@@ -691,17 +718,118 @@ class DatabaseService {
     required String body,
     required String propertyId,
   }) async {
+    await sendBookingNotification(
+      recipientId: ownerId,
+      title: title,
+      body: body,
+      propertyId: propertyId,
+    );
+  }
+
+  // --- Tour bookings ---
+  // Mirror the chat fallback pattern: keep an in-memory copy so bookings
+  // made while Firebase is unreachable/demo still appear in-session.
+
+  Future<BookingModel> createBooking(BookingModel booking) async {
     try {
-      final notifRef = _dbRef.child('notifications').child(ownerId).push();
-      await notifRef.set({
-        'title': title,
-        'body': body,
-        'propertyId': propertyId,
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-        'read': false,
-        'screen': 'owner_dashboard',
-      });
+      final newRef = _dbRef.child('bookings').push();
+      final docId =
+          newRef.key ?? 'booking_${DateTime.now().millisecondsSinceEpoch}';
+      final created = BookingModel(
+        id: docId,
+        clientId: booking.clientId,
+        clientName: booking.clientName,
+        ownerId: booking.ownerId,
+        ownerName: booking.ownerName,
+        propertyId: booking.propertyId,
+        propertyTitle: booking.propertyTitle,
+        propertyImageUrl: booking.propertyImageUrl,
+        dateMs: booking.dateMs,
+        timeSlot: booking.timeSlot,
+        status: booking.status,
+        createdAt: booking.createdAt,
+      );
+      _localBookings.add(created);
+      await newRef.set(created.toMap());
+      return created;
+    } catch (_) {
+      final fallback = BookingModel(
+        id: booking.id.isNotEmpty
+            ? booking.id
+            : 'booking_${DateTime.now().microsecondsSinceEpoch}',
+        clientId: booking.clientId,
+        clientName: booking.clientName,
+        ownerId: booking.ownerId,
+        ownerName: booking.ownerName,
+        propertyId: booking.propertyId,
+        propertyTitle: booking.propertyTitle,
+        propertyImageUrl: booking.propertyImageUrl,
+        dateMs: booking.dateMs,
+        timeSlot: booking.timeSlot,
+        status: booking.status,
+        createdAt: booking.createdAt,
+      );
+      if (!_localBookings.any((b) => b.id == fallback.id)) {
+        _localBookings.add(fallback);
+      }
+      return fallback;
+    }
+  }
+
+  Future<List<BookingModel>> _fetchBookingsWhere(
+    bool Function(BookingModel booking) matches,
+  ) async {
+    final Map<String, BookingModel> merged = {};
+    for (final booking in _localBookings) {
+      if (matches(booking)) merged[booking.id] = booking;
+    }
+    try {
+      final snapshot = await _dbRef.child('bookings').get();
+      if (snapshot.exists && snapshot.value is Map) {
+        final map = Map<dynamic, dynamic>.from(snapshot.value as Map);
+        map.forEach((key, value) {
+          if (value is Map) {
+            final booking = BookingModel.fromMap(
+              Map<String, dynamic>.from(value),
+              key.toString(),
+            );
+            if (matches(booking)) merged[booking.id] = booking;
+          }
+        });
+      }
     } catch (_) {}
+    final list = merged.values.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  }
+
+  Future<List<BookingModel>> getBookingsForClient(String clientId) {
+    if (clientId.isEmpty) return Future.value(const []);
+    return _fetchBookingsWhere((b) => b.clientId == clientId);
+  }
+
+  Future<List<BookingModel>> getBookingsForOwner(String ownerId) {
+    if (ownerId.isEmpty) return Future.value(const []);
+    return _fetchBookingsWhere((b) => b.ownerId == ownerId);
+  }
+
+  Future<bool> updateBookingStatus(
+    String bookingId,
+    BookingStatus status,
+  ) async {
+    final index = _localBookings.indexWhere((b) => b.id == bookingId);
+    if (index != -1) {
+      _localBookings[index] = _localBookings[index].copyWith(status: status);
+    }
+    try {
+      await _dbRef
+          .child('bookings')
+          .child(bookingId)
+          .update({'status': status.toShortString()});
+      return true;
+    } catch (_) {
+      return index != -1;
+    }
   }
 
   Future<void> saveUserFcmToken(String uid, String token) async {
