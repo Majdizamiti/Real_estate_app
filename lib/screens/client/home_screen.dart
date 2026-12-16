@@ -13,7 +13,11 @@ import 'widgets/filter_sheet.dart';
 import 'widgets/property_card.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  /// Bottom-nav index shown first (0 = Home, 1 = Saved). Lets deep links
+  /// such as the drawer Saved Properties entry land on the Saved tab.
+  final int initialTabIndex;
+
+  const HomeScreen({super.key, this.initialTabIndex = 0});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -34,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _currentNavIndex = widget.initialTabIndex;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final uid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? '';
       if (uid.isNotEmpty) {

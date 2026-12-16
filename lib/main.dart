@@ -117,7 +117,10 @@ class PropertioApp extends StatelessWidget {
               AppRoutes.onboarding: (context) => const OnboardingScreen(),
               AppRoutes.login: (context) => const LoginScreen(),
               AppRoutes.register: (context) => const RegisterScreen(),
-              AppRoutes.clientHome: (context) => const HomeScreen(),
+              AppRoutes.clientHome: (context) {
+                final args = ModalRoute.of(context)?.settings.arguments;
+                return HomeScreen(initialTabIndex: args is int ? args : 0);
+              },
               AppRoutes.allProperties: (context) => const AllPropertiesScreen(),
               AppRoutes.propertyDetails: (context) => const PropertyDetailsScreen(),
               AppRoutes.ownerDashboard: (context) => const OwnerDashboard(),

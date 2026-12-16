@@ -57,22 +57,32 @@ class AppDrawer extends StatelessWidget {
             leading: const Icon(Icons.home_outlined, color: AppColors.primary),
             title: Text(loc.translate('home'), style: GoogleFonts.poppins()),
             onTap: () {
+              final isAlreadyHome =
+                  ModalRoute.of(context)?.settings.name == AppRoutes.clientHome;
               Navigator.pop(context);
-              Navigator.pushNamed(context, AppRoutes.clientHome);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.maps_home_work_outlined, color: AppColors.primary),
-            title: Text(loc.translate('dashboard'), style: GoogleFonts.poppins()),
-            onTap: () {
-              Navigator.pop(context);
-              if (user?.isOwner == true) {
-                Navigator.pushNamed(context, AppRoutes.ownerDashboard);
-              } else {
-                Navigator.pushNamed(context, AppRoutes.addProperty);
+              if (!isAlreadyHome) {
+                Navigator.pushNamed(context, AppRoutes.clientHome);
               }
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.bookmark_outline_rounded, color: AppColors.primary),
+            title: Text(loc.translate('saved_properties'), style: GoogleFonts.poppins()),
+            onTap: () {
+              Navigator.pop(context);
+              // Argument 1 = Saved tab (see the clientHome route in main.dart).
+              Navigator.pushNamed(context, AppRoutes.clientHome, arguments: 1);
+            },
+          ),
+          if (user?.isOwner == true)
+            ListTile(
+              leading: const Icon(Icons.maps_home_work_outlined, color: AppColors.primary),
+              title: Text(loc.translate('dashboard'), style: GoogleFonts.poppins()),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pushNamed(context, AppRoutes.ownerDashboard);
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.chat_bubble_outline, color: AppColors.primary),
             title: Text(loc.translate('messages'), style: GoogleFonts.poppins()),
