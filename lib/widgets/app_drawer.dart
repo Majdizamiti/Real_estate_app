@@ -74,6 +74,14 @@ class AppDrawer extends StatelessWidget {
               Navigator.pushNamed(context, AppRoutes.clientHome, arguments: 1);
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.event_available_outlined, color: AppColors.primary),
+            title: Text(loc.translate('my_tours'), style: GoogleFonts.poppins()),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.myTours);
+            },
+          ),
           if (user?.isOwner == true)
             ListTile(
               leading: const Icon(Icons.maps_home_work_outlined, color: AppColors.primary),
@@ -81,6 +89,15 @@ class AppDrawer extends StatelessWidget {
               onTap: () {
                 Navigator.pop(context);
                 Navigator.pushNamed(context, AppRoutes.ownerDashboard);
+              },
+            ),
+          if (user?.isOwner == true)
+            ListTile(
+              leading: const Icon(Icons.inbox_rounded, color: AppColors.primary),
+              title: Text(loc.translate('tour_requests'), style: GoogleFonts.poppins()),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pushNamed(context, AppRoutes.tourRequests);
               },
             ),
           ListTile(

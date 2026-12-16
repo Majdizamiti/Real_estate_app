@@ -142,6 +142,10 @@ class NotificationService with WidgetsBindingObserver {
       navigatorKey!.currentState?.pushNamed(AppRoutes.clientHome);
     } else if (payload == 'dashboard' || payload == 'owner_dashboard') {
       navigatorKey!.currentState?.pushNamed(AppRoutes.ownerDashboard);
+    } else if (payload == 'my_tours') {
+      navigatorKey!.currentState?.pushNamed(AppRoutes.myTours);
+    } else if (payload == 'tour_requests') {
+      navigatorKey!.currentState?.pushNamed(AppRoutes.tourRequests);
     }
   }
 

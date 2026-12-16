@@ -29,6 +29,7 @@ import 'screens/owner/owner_dashboard.dart';
 import 'screens/owner/add_property_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'screens/chat/messages_screen.dart';
+import 'screens/bookings/bookings_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -122,6 +123,8 @@ class PropertioApp extends StatelessWidget {
                 return HomeScreen(initialTabIndex: args is int ? args : 0);
               },
               AppRoutes.allProperties: (context) => const AllPropertiesScreen(),
+              AppRoutes.myTours: (context) => const BookingsScreen.myTours(),
+              AppRoutes.tourRequests: (context) => const BookingsScreen.tourRequests(),
               AppRoutes.propertyDetails: (context) => const PropertyDetailsScreen(),
               AppRoutes.ownerDashboard: (context) => const OwnerDashboard(),
               AppRoutes.addProperty: (context) => const AddPropertyScreen(),
